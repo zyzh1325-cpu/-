@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f8f8">
+  <meta name="description" content="مسار، فرصتك تبدأ هنا. اكتشف وظائف مناسبة لحديثي التخرج والباحثين عن فرص بدون خبرة.">
+  <title>مسار | فرصتك تبدأ هنا</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>window.MASAR_CONFIG = window.MASAR_CONFIG || { apiBase: "" };</script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="مسار، الصفحة الرئيسية"><span class="brand-mark">م</span><span>مسار<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي"><a class="active" href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#career">المسار المهني</a></nav>
+    <div class="account-actions"><a class="login-btn" href="#career">تسجيل الدخول</a><a class="signup-btn" href="#career">أنشئ حسابك <span>←</span></a><button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav" type="button">☰</button></div>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>خطوتك الجاية تبدأ من هنا</div><h1>وظيفتك القادمة<br>أقرب <span>مما تتخيل.</span></h1><p>اكتشف فرصًا تناسب طموحك، حتى لو كانت هذه أول خطوة في مسيرتك المهنية.</p><div class="hero-proof"><div class="avatars" aria-hidden="true"><span>ن</span><span>س</span><span>ع</span><span>+</span></div><span><b>فرص لكل بداية</b> للباحثين عن مسار مهني واعد</span></div></div>
+      <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="art-card card-a"><span class="mini-icon purple">✦</span><span><b>فرصتك بانتظارك</b><small>اكتشف وظائف جديدة</small></span></div><div class="art-card card-b"><span class="mini-icon mint">✓</span><span><b>بدايتك لها قيمة!</b><small>كل خبرة تبدأ بخطوة</small></span></div><div class="art-center"><span>م</span></div><div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✦</div></div>
+    </section>
+    <section class="search-panel" aria-label="البحث عن وظيفة"><label class="search-field"><span class="field-icon" aria-hidden="true">⌕</span><span class="field-content"><small>المسمى الوظيفي أو الشركة</small><input id="keyword" type="search" placeholder="مثال: محاسب، مصمم، خدمة عملاء" autocomplete="off"></span></label><span class="search-divider"></span><label class="search-field location-field"><span class="field-icon pin" aria-hidden="true">⌖</span><span class="field-content"><small>المدينة</small><select id="location"><option value="">كل المدن</option><option>الرياض</option><option>جدة</option><option>الدمام</option><option>مكة</option><option>المدينة</option><option>عن بُعد</option></select></span></label><button class="search-button" id="searchButton" type="button">ابحث عن وظيفة <span>←</span></button></section>
+    <section class="jobs-section" id="jobs">
+      <div class="section-heading"><div><div class="eyebrow small-eyebrow">فرص تستحق اهتمامك</div><h2>وظائف <span>مختارة</span> لك</h2><p>ابحث حسب المجال والخبرة والمؤهل ونوع الدوام</p></div><a class="all-jobs" href="#jobs" id="allJobs">عرض كل الوظائف <span>←</span></a></div>
+      <div class="job-toolbar filters-toolbar" role="search" aria-label="البحث عن الوظائف وتصفيتها">
+        <label class="filter-select">المجال<select id="fieldFilter"><option value="">كل المجالات</option><option>الإدارة والأعمال</option><option>تقنية المعلومات</option><option>التسويق</option><option>التصميم</option><option>المحاسبة والمالية</option><option>خدمة العملاء</option><option>الموارد البشرية</option></select></label>
+        <label class="filter-select">الخبرة<select id="experienceFilter"><option value="">كل المستويات</option><option value="no-experience">بدون خبرة</option><option value="graduate">حديث التخرج</option><option value="entry">مبتدئ (٠–٢ سنة)</option><option value="experienced">خبرة متوسطة فأعلى</option></select></label>
+        <label class="filter-select">نوع الدوام<select id="typeFilter"><option value="">كل أنواع الدوام</option><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>تدريب</option><option>عن بُعد</option></select></label>
+        <label class="filter-select">المؤهل<select id="qualificationFilter"><option value="">كل المؤهلات</option><option>الثانوية</option><option>الدبلوم</option><option>البكالوريوس</option><option>لا يشترط</option></select></label>
+        <label class="sort-wrap">ترتيب حسب<select id="sort"><option value="newest">الأحدث</option><option value="oldest">الأقدم</option></select></label>
+        <button class="clear-filters" id="clearFilters" type="button">مسح الفلاتر</button>
+      </div>
+      <div class="quick-filters" role="group" aria-label="فلاتر سريعة"><button class="filter-chip" data-quick="no-experience" aria-pressed="false">بدون خبرة</button><button class="filter-chip" data-quick="graduate" aria-pressed="false">حديثو التخرج</button></div>
+      <div class="data-status" id="dataStatus" role="status" aria-live="polite"></div>
+      <p class="results-count" id="resultsCount" aria-live="polite"></p>
+      <div class="job-list" id="jobList" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden><span aria-hidden="true">⌕</span><h3>ما لقينا نتائج مطابقة</h3><p>غيّر كلمات البحث أو امسح الفلاتر لعرض فرص أخرى.</p></div>
+      <nav class="pagination" id="pagination" aria-label="صفحات الوظائف"><button id="prevPage" type="button">السابق</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" type="button">التالي</button></nav>
+    </section>
+    <section class="companies" id="companies" aria-labelledby="companiesTitle"><div class="companies-heading"><div class="eyebrow small-eyebrow">أصحاب عمل على المنصة</div><h2 id="companiesTitle">ابدأ مع <span>شركات واعدة</span></h2></div><p class="companies-note">تظهر الشركات المرتبطة بإعلانات الوظائف المتاحة.</p></section>
+    <section class="cta" id="career"><div class="cta-icon" aria-hidden="true">✦</div><div><h2>ابدأ خطوتك المهنية اليوم</h2><p>استكشف الفرص واختر ما يناسب طموحك ومهاراتك.</p></div><a class="cta-link" href="#jobs">استكشف الوظائف <span>←</span></a><div class="cta-decoration" aria-hidden="true">م</div></section>
+  </main>
+  <dialog class="job-dialog" id="jobDialog" aria-labelledby="dialogTitle"><button class="dialog-close" id="closeDialog" type="button" aria-label="إغلاق">×</button><div class="dialog-company"><span class="company-mark" id="dialogLogo"></span><div><h2 id="dialogTitle"></h2><span class="company-name" id="dialogCompany"></span></div></div><div class="dialog-tags" id="dialogTags"></div><h3>عن الوظيفة</h3><p class="dialog-description" id="dialogDescription"></p><h3>المتطلبات</h3><ul id="dialogRequirements"></ul><a class="apply-button" id="applyButton" target="_blank" rel="noopener noreferrer">انتقل إلى مصدر الوظيفة <span>←</span></a><button class="interest-button" id="interestButton" type="button" hidden>سجّل اهتمامًا تجريبيًا</button><p class="apply-note" id="applyNote" aria-live="polite"></p></dialog>
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">م</span><span>مسار<span class="brand-dot">.</span></span></a><span>© ٢٠٢٦ مسار. فرصتك تبدأ هنا.</span><div><a href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#career">مسارك المهني</a></div></footer>
+</body>
+</html>
