@@ -36,3 +36,12 @@
   background: #f2f5f8;
   color: #43566b;
 }
+
+/* تفاصيل النشر ورابط التقديم في بطاقة الوظيفة */
+.job-date{display:block;font-size:9px;color:#a0a1b0;margin-top:2px}
+.job-tag.experience{background:#f1f0fb;color:#5b4ba8}
+.job-tag.tamheer{background:#fff7e6;color:#8a6417;border:1px solid #f2d99c}
+.card-apply{color:var(--teal);font-weight:700;text-decoration:none;border:1px solid #cdece6;background:#e6f4f1;border-radius:6px;padding:4px 9px;white-space:nowrap}
+.card-apply:hover{background:#d9f2ec}
+.job-bottom .source-label{color:#8e8fa2;text-decoration:none}
+@media(max-width:620px){.job-bottom{align-items:flex-start}.card-apply{order:2}.job-bottom .source-label{order:3}}
