@@ -5,6 +5,8 @@
   const state = {
     q: "",
     city: "",
+    region: "",
+    mode: "",
     field: "",
     type: "",
     experience: "",
@@ -102,6 +104,8 @@
     const subtitle = job.titleAr ? `${job.company} · ${job.title}` : job.company;
     const tags = [
       `<span class="job-tag type">${escapeHtml(job.cityAr)}</span>`,
+      job.regionAr && job.regionAr !== job.cityAr ? `<span class="job-tag region">${escapeHtml(job.regionAr)}</span>` : "",
+      job.workModeAr ? `<span class="job-tag mode mode-${escapeHtml(job.workMode || "onsite")}">${escapeHtml(job.workModeAr)}</span>` : "",
       `<span class="job-tag">${escapeHtml(job.typeAr)}</span>`,
       `<span class="job-tag">${escapeHtml(job.fieldAr)}</span>`,
       `<span class="job-tag">${escapeHtml(job.experienceAr)}</span>`,
@@ -190,11 +194,38 @@
 
   function updateFacets(facets) {
     if (!facets) return;
-    fillSelect($("location"), facets.cities, "كل المدن");
-    fillSelect($("cityFilter"), facets.cities, "كل المدن");
+    fillCitySelect($("location"), facets.cityGroups, facets.cities, "كل المدن");
+    fillCitySelect($("cityFilter"), facets.cityGroups, facets.cities, "كل المدن");
+    fillSelect($("region"), facets.regions, "كل مناطق المملكة");
+    fillSelect($("regionFilter"), facets.regions, "كل مناطق المملكة");
     fillSelect($("fieldFilter"), facets.fields, "كل المجالات");
-    fillSelect($("typeFilter"), facets.types, "كل أنواع الدوام");
+    fillSelect($("typeFilter"), facets.types, "كل أنواع التوظيف");
     fillSelect($("sourceFilter"), facets.sources, "كل المصادر");
+    const modeSelect = $("modeFilter");
+    if (modeSelect && Array.isArray(facets.modes)) {
+      const counts = new Map(facets.modes.map(mode => [mode.value, mode.count]));
+      Array.from(modeSelect.options).forEach(option => {
+        if (!option.value) return;
+        const count = counts.get(option.value) || 0;
+        option.textContent = `${option.dataset.label || (option.dataset.label = option.textContent.replace(/\s*\(\d+\)$/, ""))} (${count})`;
+      });
+    }
+  }
+
+  function fillCitySelect(select, groups, cities, placeholder) {
+    if (!select) return;
+    const current = select.value;
+    if (Array.isArray(groups) && groups.length) {
+      const options = groups
+        .map(group => `<optgroup label="منطقة ${escapeHtml(group.label)}">${group.cities
+          .map(city => `<option value="${escapeHtml(city.value)}">${escapeHtml(city.label)} (${city.count})</option>`)
+          .join("")}</optgroup>`)
+        .join("");
+      select.innerHTML = `<option value="">${placeholder}</option>${options}`;
+    } else {
+      fillSelect(select, cities, placeholder);
+    }
+    if (current) select.value = current;
   }
 
   function fillSelect(select, options, placeholder) {
@@ -218,7 +249,7 @@
       pageSize: String(state.pageSize),
       sort: state.sort,
     });
-    for (const key of ["q", "city", "field", "type", "experience", "source"]) {
+    for (const key of ["q", "city", "region", "mode", "field", "type", "experience", "source"]) {
       if (state[key]) params.set(key, state[key]);
     }
     try {
@@ -546,7 +577,15 @@
     $("cityFilter").value = value;
   }
 
+  function syncRegion(value) {
+    state.region = value;
+    if ($("region")) $("region").value = value;
+    if ($("regionFilter")) $("regionFilter").value = value;
+  }
+
   function readFilters() {
+    state.region = $("regionFilter")?.value || $("region")?.value || "";
+    state.mode = $("modeFilter")?.value || "";
     state.field = $("fieldFilter").value;
     state.type = $("typeFilter").value;
     state.experience = $("experienceFilter").value;
@@ -562,6 +601,9 @@
     state.q = "";
     $("keyword").value = "";
     syncCity("");
+    syncRegion("");
+    if ($("modeFilter")) $("modeFilter").value = "";
+    state.mode = "";
     $("fieldFilter").value = "";
     $("typeFilter").value = "";
     $("experienceFilter").value = "";
