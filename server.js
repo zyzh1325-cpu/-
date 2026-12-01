@@ -247,6 +247,7 @@ export function createApp({ dataDir = path.join(__dirname, "data"), provider = f
     }
 
     if (method === "GET" && pathname.startsWith("/api/jobs/")) {
+      if (jobs.stats().jobs === 0) await jobs.refresh();
       const id = decodeURIComponent(pathname.slice("/api/jobs/".length));
       const job = jobs.getJob(id);
       if (!job) return sendError(res, 404, "لم يتم العثور على هذه الوظيفة، ربما انتهت صلاحية الإعلان.");
@@ -256,6 +257,7 @@ export function createApp({ dataDir = path.join(__dirname, "data"), provider = f
     }
 
     if (method === "GET" && pathname === "/api/companies") {
+      if (jobs.stats().jobs === 0) await jobs.refresh();
       return sendJson(res, 200, { companies: jobs.companies(16) });
     }
 
@@ -342,7 +344,7 @@ export function createApp({ dataDir = path.join(__dirname, "data"), provider = f
         user.experience = EXPERIENCE_OPTIONS.some(option => option.value === body.experience) ? body.experience : user.experience;
       }
       if (body.skills !== undefined) {
-        const list = Array.isArray(body.skills) ? body.skills : String(body.skills ?? "").split(",");
+        const list = Array.isArray(body.skills) ? body.skills : String(body.skills ?? "").split(/[,،;]/);
         user.skills = [...new Set(list.map(item => cleanText(item, 30)).filter(Boolean))].slice(0, 15);
       }
       store.saveDb();
@@ -355,6 +357,7 @@ export function createApp({ dataDir = path.join(__dirname, "data"), provider = f
       if (!user) return sendError(res, 401, "يجب تسجيل الدخول لحفظ الوظائف.");
       const body = await readBody(req);
       const jobId = String(body.jobId ?? "");
+      if (jobs.stats().jobs === 0) await jobs.refresh();
       if (!jobs.getJob(jobId)) return sendError(res, 404, "لم يتم العثور على هذه الوظيفة.");
       const list = new Set(savedIds(user.id));
       list.add(jobId);
@@ -379,6 +382,7 @@ export function createApp({ dataDir = path.join(__dirname, "data"), provider = f
       if (!user) return sendError(res, 401, "يجب تسجيل الدخول لحفظ الوظائف.");
       const body = await readBody(req);
       const incoming = Array.isArray(body.jobIds) ? body.jobIds : [];
+      if (jobs.stats().jobs === 0) await jobs.refresh();
       const merged = new Set(savedIds(user.id));
       for (const id of incoming) {
         if (jobs.getJob(String(id))) merged.add(String(id));
