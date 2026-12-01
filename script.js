@@ -104,17 +104,22 @@
     return date ? `${since} · ${date}` : since;
   }
 
-  function setStatus(kind, message) {
-    const box = $("dataStatus");
-    if (!box) return;
-    box.className = `data-status ${kind}`;
-    box.textContent = message;
+  /* لا يوجد أي عدّاد للوظائف في الواجهة: تُعرض رسالة خطأ فقط عند فشل التحميل. */
+  function clearMessage() {
+    $("jobsError")?.remove();
   }
 
   function showMessage(text) {
-    const box = $("dataStatus");
-    if (!box) return;
-    box.className = "data-status error";
+    const list = $("jobList");
+    if (!list?.parentNode) return;
+    let box = $("jobsError");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "jobsError";
+      box.className = "data-status error";
+      box.setAttribute("role", "alert");
+      list.parentNode.insertBefore(box, list);
+    }
     box.innerHTML = `${escapeHtml(text)} <button type="button" class="retry-btn" id="retryBtn">إعادة المحاولة</button>`;
     $("retryBtn")?.addEventListener("click", () => loadJobs());
   }
@@ -167,13 +172,9 @@
     if (!state.jobs.length) {
       list.innerHTML = "";
       empty.hidden = false;
-      $("resultsCount").textContent = "";
     } else {
       empty.hidden = true;
       list.innerHTML = state.jobs.map(jobCard).join("");
-      const from = (state.page - 1) * state.pageSize + 1;
-      const to = from + state.jobs.length - 1;
-      $("resultsCount").textContent = `عرض ${from}–${to} من ${state.total} وظيفة`;
     }
     renderPagination();
   }
@@ -269,7 +270,6 @@
   async function loadJobs({ scroll = false } = {}) {
     if (state.loading) return;
     state.loading = true;
-    setStatus("loading", "جارٍ تحميل الوظائف من المصادر…");
     const params = new URLSearchParams({
       page: String(state.page),
       pageSize: String(state.pageSize),
@@ -289,12 +289,9 @@
       }
       renderJobs();
       updateFacets(result.facets);
-      if (result.error) {
-        setStatus("error", "تعذر تحديث بعض المصادر الآن. تُعرض الوظائف المتاحة من آخر تحديث ناجح.");
-      } else if (state.total) {
-        setStatus("live", `تُعرض ${state.total} وظيفة متاحة الآن، الأحدث أولًا.`);
-      } else {
-        setStatus("live", "لا توجد وظائف مطابقة للفلاتر الحالية. جرّب مدينة أو نوع دوام آخر.");
+      clearMessage();
+      if (result.error && !state.jobs.length) {
+        showMessage("تعذر تحديث المصادر الآن. حاول مرة أخرى بعد قليل.");
       }
       if (scroll) $("jobs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
