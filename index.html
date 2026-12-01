@@ -1,48 +1,112 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f8f8">
-  <meta name="description" content="مسار، فرصتك تبدأ هنا. اكتشف وظائف مناسبة لحديثي التخرج والباحثين عن فرص بدون خبرة.">
+  <meta name="description" content="مسار، فرصتك تبدأ هنا. اكتشف وظائف حقيقية من مصادر موثوقة، مع بحث عربي وفلاتر للمدينة والتخصص ونوع الدوام والخبرة.">
   <title>مسار | فرصتك تبدأ هنا</title>
   <link rel="stylesheet" href="styles.css">
-  <script>window.MASAR_CONFIG = window.MASAR_CONFIG || { apiBase: "" };</script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="مسار، الصفحة الرئيسية"><span class="brand-mark">م</span><span>مسار<span class="brand-dot">.</span></span></a>
-    <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي"><a class="active" href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#career">المسار المهني</a></nav>
-    <div class="account-actions"><a class="login-btn" href="#career">تسجيل الدخول</a><a class="signup-btn" href="#career">أنشئ حسابك <span>←</span></a><button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav" type="button">☰</button></div>
+    <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي"><a class="active" href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#favorites">المفضلة</a><a href="#career">المسار المهني</a></nav>
+    <div class="account-actions">
+      <a class="login-btn" href="#profile" id="loginLink">تسجيل الدخول</a>
+      <a class="signup-btn" href="#profile" id="signupLink">أنشئ حسابك <span>←</span></a>
+      <a class="account-chip" href="#profile" id="accountChip" hidden><span class="account-avatar" id="accountAvatar">م</span><span id="accountName"></span></a>
+      <button class="logout-btn" id="logoutBtn" type="button" hidden>خروج</button>
+      <button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav" type="button">☰</button>
+    </div>
   </header>
   <main id="home">
     <section class="hero">
-      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>خطوتك الجاية تبدأ من هنا</div><h1>وظيفتك القادمة<br>أقرب <span>مما تتخيل.</span></h1><p>اكتشف فرصًا تناسب طموحك، حتى لو كانت هذه أول خطوة في مسيرتك المهنية.</p><div class="hero-proof"><div class="avatars" aria-hidden="true"><span>ن</span><span>س</span><span>ع</span><span>+</span></div><span><b>فرص لكل بداية</b> للباحثين عن مسار مهني واعد</span></div></div>
+      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>خطوتك الجاية تبدأ من هنا</div><h1>وظيفتك القادمة<br>أقرب <span>مما تتخيل.</span></h1><p>فرص حقيقية من مصادر موثوقة، مع بحث عربي وفلاتر تساعدك حتى لو كانت هذه أول خطوة في مسيرتك المهنية.</p><div class="hero-proof"><div class="avatars" aria-hidden="true"><span>ن</span><span>س</span><span>ع</span><span>+</span></div><span><b>فرص لكل بداية</b> للباحثين عن مسار مهني واعد</span></div></div>
       <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="art-card card-a"><span class="mini-icon purple">✦</span><span><b>فرصتك بانتظارك</b><small>اكتشف وظائف جديدة</small></span></div><div class="art-card card-b"><span class="mini-icon mint">✓</span><span><b>بدايتك لها قيمة!</b><small>كل خبرة تبدأ بخطوة</small></span></div><div class="art-center"><span>م</span></div><div class="art-spark spark-a">✳</div><div class="art-spark spark-b">✦</div></div>
     </section>
-    <section class="search-panel" aria-label="البحث عن وظيفة"><label class="search-field"><span class="field-icon" aria-hidden="true">⌕</span><span class="field-content"><small>المسمى الوظيفي أو الشركة</small><input id="keyword" type="search" placeholder="مثال: محاسب، مصمم، خدمة عملاء" autocomplete="off"></span></label><span class="search-divider"></span><label class="search-field location-field"><span class="field-icon pin" aria-hidden="true">⌖</span><span class="field-content"><small>المدينة</small><select id="location"><option value="">كل المدن</option><option>الرياض</option><option>جدة</option><option>الدمام</option><option>مكة</option><option>المدينة</option><option>عن بُعد</option></select></span></label><button class="search-button" id="searchButton" type="button">ابحث عن وظيفة <span>←</span></button></section>
+    <section class="search-panel" aria-label="البحث عن وظيفة">
+      <label class="search-field"><span class="field-icon" aria-hidden="true">⌕</span><span class="field-content"><small>المسمى الوظيفي أو الشركة</small><input id="keyword" type="search" placeholder="مثال: محاسب، مصمم، خدمة عملاء" autocomplete="off"></span></label>
+      <span class="search-divider"></span>
+      <label class="search-field location-field"><span class="field-icon pin" aria-hidden="true">⌖</span><span class="field-content"><small>المدينة</small><select id="location"><option value="">كل المدن</option></select></span></label>
+      <button class="search-button" id="searchButton" type="button">ابحث عن وظيفة <span>←</span></button>
+    </section>
     <section class="jobs-section" id="jobs">
-      <div class="section-heading"><div><div class="eyebrow small-eyebrow">فرص تستحق اهتمامك</div><h2>وظائف <span>مختارة</span> لك</h2><p>ابحث حسب المجال والخبرة والمؤهل ونوع الدوام</p></div><a class="all-jobs" href="#jobs" id="allJobs">عرض كل الوظائف <span>←</span></a></div>
+      <div class="section-heading"><div><div class="eyebrow small-eyebrow">فرص تستحق اهتمامك</div><h2>وظائف <span>مختارة</span> لك</h2><p>ابحث حسب المجال والمدينة ونوع الدوام والخبرة</p></div><a class="all-jobs" href="#jobs" id="allJobs">عرض كل الوظائف <span>←</span></a></div>
       <div class="job-toolbar filters-toolbar" role="search" aria-label="البحث عن الوظائف وتصفيتها">
-        <label class="filter-select">المجال<select id="fieldFilter"><option value="">كل المجالات</option><option>الإدارة والأعمال</option><option>تقنية المعلومات</option><option>التسويق</option><option>التصميم</option><option>المحاسبة والمالية</option><option>خدمة العملاء</option><option>الموارد البشرية</option></select></label>
-        <label class="filter-select">الخبرة<select id="experienceFilter"><option value="">كل المستويات</option><option value="no-experience">بدون خبرة</option><option value="graduate">حديث التخرج</option><option value="entry">مبتدئ (٠–٢ سنة)</option><option value="experienced">خبرة متوسطة فأعلى</option></select></label>
-        <label class="filter-select">نوع الدوام<select id="typeFilter"><option value="">كل أنواع الدوام</option><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>تدريب</option><option>عن بُعد</option></select></label>
-        <label class="filter-select">المؤهل<select id="qualificationFilter"><option value="">كل المؤهلات</option><option>الثانوية</option><option>الدبلوم</option><option>البكالوريوس</option><option>لا يشترط</option></select></label>
+        <label class="filter-select">المدينة<select id="cityFilter"><option value="">كل المدن</option></select></label>
+        <label class="filter-select">المجال<select id="fieldFilter"><option value="">كل المجالات</option></select></label>
+        <label class="filter-select">الخبرة<select id="experienceFilter"><option value="">كل المستويات</option></select></label>
+        <label class="filter-select">نوع الدوام<select id="typeFilter"><option value="">كل أنواع الدوام</option></select></label>
+        <label class="filter-select">المصدر<select id="sourceFilter"><option value="">كل المصادر</option></select></label>
         <label class="sort-wrap">ترتيب حسب<select id="sort"><option value="newest">الأحدث</option><option value="oldest">الأقدم</option></select></label>
         <button class="clear-filters" id="clearFilters" type="button">مسح الفلاتر</button>
       </div>
-      <div class="quick-filters" role="group" aria-label="فلاتر سريعة"><button class="filter-chip" data-quick="no-experience" aria-pressed="false">بدون خبرة</button><button class="filter-chip" data-quick="graduate" aria-pressed="false">حديثو التخرج</button></div>
+      <div class="quick-filters" role="group" aria-label="فلاتر سريعة"><button class="filter-chip" data-quick="entry" aria-pressed="false" type="button">بدون خبرة وحديثو التخرج</button><button class="filter-chip" data-quick="internship" aria-pressed="false" type="button">تدريب وتمهير</button></div>
       <div class="data-status" id="dataStatus" role="status" aria-live="polite"></div>
       <p class="results-count" id="resultsCount" aria-live="polite"></p>
       <div class="job-list" id="jobList" aria-live="polite"></div>
       <div class="empty-state" id="emptyState" hidden><span aria-hidden="true">⌕</span><h3>ما لقينا نتائج مطابقة</h3><p>غيّر كلمات البحث أو امسح الفلاتر لعرض فرص أخرى.</p></div>
-      <nav class="pagination" id="pagination" aria-label="صفحات الوظائف"><button id="prevPage" type="button">السابق</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" type="button">التالي</button></nav>
+      <nav class="pagination" id="pagination" aria-label="صفحات الوظائف" hidden><button id="prevPage" type="button">السابق</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" type="button">التالي</button></nav>
     </section>
-    <section class="companies" id="companies" aria-labelledby="companiesTitle"><div class="companies-heading"><div class="eyebrow small-eyebrow">أصحاب عمل على المنصة</div><h2 id="companiesTitle">ابدأ مع <span>شركات واعدة</span></h2></div><p class="companies-note">تظهر الشركات المرتبطة بإعلانات الوظائف المتاحة.</p></section>
+    <section class="companies" id="companies" aria-labelledby="companiesTitle"><div class="companies-heading"><div class="eyebrow small-eyebrow">أصحاب عمل على المنصة</div><h2 id="companiesTitle">ابدأ مع <span>شركات واعدة</span></h2></div><p class="companies-note">تظهر الشركات المرتبطة بإعلانات الوظائف المتاحة حاليًا من المصادر.</p><div class="company-list" id="companyList"></div></section>
+    <section class="favorites-section" id="favorites" aria-labelledby="favoritesTitle">
+      <div class="section-heading"><div><div class="eyebrow small-eyebrow">قائمتك الخاصة</div><h2 id="favoritesTitle">الوظائف <span>المحفوظة</span></h2><p>احفظ الفرص التي تعجبك وارجع إليها في أي وقت.</p></div></div>
+      <div class="job-list" id="favoriteList"></div>
+      <p class="favorites-empty" id="favoritesEmpty">لم تحفظ أي وظيفة بعد. اضغط رمز الحفظ في أي وظيفة لإضافتها هنا.</p>
+    </section>
+    <section class="profile-section" id="profile" aria-labelledby="profileTitle">
+      <div class="section-heading"><div><div class="eyebrow small-eyebrow">حسابك في مسار</div><h2 id="profileTitle">ملفي <span>الشخصي</span></h2><p>بياناتك تُستخدم لعرض الوظائف المناسبة لك.</p></div></div>
+      <div class="profile-guest" id="profileGuest"><p>سجّل الدخول أو أنشئ حسابًا جديدًا لعرض ملفك الشخصي وحفظ الوظائف.</p><button class="search-button profile-login" id="profileLoginBtn" type="button">تسجيل الدخول / إنشاء حساب</button></div>
+      <form class="profile-form" id="profileForm" hidden novalidate>
+        <label>الاسم الكامل<input name="name" type="text" maxlength="60" required autocomplete="name"></label>
+        <label>البريد الإلكتروني<input name="email" type="email" disabled></label>
+        <label>المدينة<input name="city" type="text" maxlength="60" placeholder="مثال: الرياض"></label>
+        <label>التخصص أو المجال<input name="field" type="text" maxlength="60" placeholder="مثال: تقنية المعلومات"></label>
+        <label>الخبرة<select name="experience" id="profileExperience"></select></label>
+        <label>المؤهل الدراسي<input name="education" type="text" maxlength="80" placeholder="مثال: بكالوريوس محاسبة"></label>
+        <label class="profile-full">المهارات (مفصولة بفواصل)<input name="skills" type="text" maxlength="400" placeholder="Excel، تحليل بيانات، خدمة عملاء"></label>
+        <label class="profile-full">نبذة عنك<textarea name="bio" rows="3" maxlength="600"></textarea></label>
+        <div class="profile-actions"><button class="search-button" type="submit">حفظ التغييرات</button><span class="profile-status" id="profileStatus" role="status" aria-live="polite"></span></div>
+      </form>
+    </section>
     <section class="cta" id="career"><div class="cta-icon" aria-hidden="true">✦</div><div><h2>ابدأ خطوتك المهنية اليوم</h2><p>استكشف الفرص واختر ما يناسب طموحك ومهاراتك.</p></div><a class="cta-link" href="#jobs">استكشف الوظائف <span>←</span></a><div class="cta-decoration" aria-hidden="true">م</div></section>
   </main>
-  <dialog class="job-dialog" id="jobDialog" aria-labelledby="dialogTitle"><button class="dialog-close" id="closeDialog" type="button" aria-label="إغلاق">×</button><div class="dialog-company"><span class="company-mark" id="dialogLogo"></span><div><h2 id="dialogTitle"></h2><span class="company-name" id="dialogCompany"></span></div></div><div class="dialog-tags" id="dialogTags"></div><h3>عن الوظيفة</h3><p class="dialog-description" id="dialogDescription"></p><h3>المتطلبات</h3><ul id="dialogRequirements"></ul><a class="apply-button" id="applyButton" target="_blank" rel="noopener noreferrer">انتقل إلى مصدر الوظيفة <span>←</span></a><button class="interest-button" id="interestButton" type="button" hidden>سجّل اهتمامًا تجريبيًا</button><p class="apply-note" id="applyNote" aria-live="polite"></p></dialog>
-  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">م</span><span>مسار<span class="brand-dot">.</span></span></a><span>© ٢٠٢٦ مسار. فرصتك تبدأ هنا.</span><div><a href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#career">مسارك المهني</a></div></footer>
+  <dialog class="job-dialog" id="jobDialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="closeDialog" type="button" aria-label="إغلاق">×</button>
+    <div class="dialog-company"><span class="company-mark" id="dialogLogo"></span><div><h2 id="dialogTitle"></h2><span class="company-name" id="dialogCompany"></span></div></div>
+    <div class="dialog-tags" id="dialogTags"></div>
+    <div class="dialog-facts" id="dialogFacts"></div>
+    <h3>ملخص عربي للوظيفة</h3>
+    <p class="dialog-description" id="dialogDescription"></p>
+    <details class="original-block"><summary>النص الأصلي من مصدر الوظيفة</summary><p class="dialog-description" id="dialogOriginal"></p></details>
+    <a class="apply-button" id="applyButton" target="_blank" rel="noopener noreferrer">التقديم عبر مصدر الوظيفة <span>←</span></a>
+    <button class="interest-button" id="dialogSave" type="button">حفظ في المفضلة</button>
+    <p class="apply-note" id="applyNote" aria-live="polite"></p>
+  </dialog>
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+    <button class="dialog-close" id="closeAuth" type="button" aria-label="إغلاق">×</button>
+    <div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">
+      <button class="auth-tab selected" id="loginTab" type="button" role="tab" aria-selected="true" data-auth-tab="login">تسجيل الدخول</button>
+      <button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false" data-auth-tab="signup">إنشاء حساب</button>
+    </div>
+    <h2 id="authTitle">تسجيل الدخول إلى مسار</h2>
+    <p class="auth-hint">حسابك يتيح لك حفظ الوظائف وإكمال ملفك الشخصي.</p>
+    <form class="auth-form" id="loginForm" novalidate>
+      <label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+      <label>كلمة المرور<input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="٨ أحرف على الأقل"></label>
+      <button class="search-button" type="submit">دخول</button>
+    </form>
+    <form class="auth-form" id="signupForm" hidden novalidate>
+      <label>الاسم الكامل<input name="name" type="text" required maxlength="60" autocomplete="name"></label>
+      <label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+      <label>كلمة المرور<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="٨ أحرف على الأقل"></label>
+      <label>المدينة (اختياري)<input name="city" type="text" maxlength="60" autocomplete="address-level2"></label>
+      <button class="search-button" type="submit">إنشاء الحساب</button>
+    </form>
+    <p class="auth-error" id="authError" role="alert"></p>
+  </dialog>
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">م</span><span>مسار<span class="brand-dot">.</span></span></a><span>© ٢٠٢٦ مسار. فرصتك تبدأ هنا.</span><div><a href="#jobs">الوظائف</a><a href="#companies">الشركات</a><a href="#favorites">المفضلة</a><a href="#profile">حسابي</a></div></footer>
 </body>
 </html>
