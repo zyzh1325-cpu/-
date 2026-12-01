@@ -455,6 +455,7 @@
       $("dialogLogo").className = "company-mark logo-blue";
       $("dialogTags").innerHTML = [
         job.cityAr,
+        job.workModeAr,
         job.typeAr,
         job.fieldAr,
         job.experienceAr,
@@ -464,9 +465,12 @@
         .map(tag => `<span>${escapeHtml(tag)}</span>`)
         .join("");
       $("dialogFacts").innerHTML = `
-        <div><small>المصدر</small><b>${escapeHtml(job.sourceLabel)}</b></div>
+        <div><small>المدينة</small><b>${escapeHtml(job.cityAr)}</b></div>
+        <div><small>نوع العمل</small><b>${escapeHtml(job.workModeAr || "غير محدد")}</b></div>
+        <div><small>مستوى الخبرة</small><b>${escapeHtml(job.experienceAr || "غير محدد")}</b></div>
         <div><small>تاريخ النشر</small><b>${escapeHtml(postedLabel(job))}</b></div>
-        <div><small>نطاق التوظيف</small><b>${escapeHtml(job.locationDetailAr)}</b></div>
+        <div><small>نوع التوظيف</small><b>${escapeHtml(job.typeAr)}</b></div>
+        <div><small>المصدر</small><b>${escapeHtml(job.sourceLabel)}</b></div>
         ${job.salaryAr ? `<div><small>الراتب المذكور</small><b>${escapeHtml(job.salaryAr)}</b></div>` : ""}`;
       $("dialogDescription").textContent = job.descriptionAr || "";
       $("dialogOriginal").textContent = job.descriptionOriginal || "لا يتوفر نص إضافي من المصدر.";
@@ -712,6 +716,8 @@
         openJob(detailsButton.dataset.details);
         return;
       }
+      const applyLink = event.target.closest("a.card-apply");
+      if (applyLink) return;
       const card = event.target.closest(".job-card");
       if (card?.dataset.jobId) openJob(card.dataset.jobId);    });
 
