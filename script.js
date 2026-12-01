@@ -1,221 +1,698 @@
-﻿/*
-  مسار يستخدم عقد API موحدًا عبر خادم المنصة: GET {apiBase}/jobs.
-  لا تضع مفاتيح مزود الوظائف هنا. في التطوير الثابت فقط، تُعرض بيانات العرض الموسومة بوضوح.
-*/
-const DEMO_JOBS = [
-  {id:"demo-1", title:"مساعد تسويق رقمي", company:"مدى الإبداع", city:"جدة", field:"التسويق", type:"دوام كامل", mode:"حضوري", experience:"بدون خبرة", qualification:"الدبلوم", salary:"6,000 – 7,500 ر.س", postedAt:"2026-11-27T09:00:00Z", description:"فرصة توضيحية لبداية المسيرة في التسويق الرقمي. الإعلان في وضع العرض وليس فرصة توظيف حقيقية.", requirements:["لا تُشترط خبرة سابقة في هذا المثال.","اهتمام بمنصات التواصل وصناعة المحتوى."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"م", logoClass:"logo-orange"},
-  {id:"demo-2", title:"مطور واجهات أمامية مبتدئ", company:"حلول السحابة", city:"عن بُعد", field:"تقنية المعلومات", type:"دوام كامل", mode:"عن بُعد", experience:"حديث التخرج", qualification:"البكالوريوس", salary:"7,000 – 9,000 ر.س", postedAt:"2026-11-26T09:00:00Z", description:"مثال توضيحي لفرصة تقنية عن بُعد. ليس إعلانًا حقيقيًا.", requirements:["معرفة بأساسيات HTML وCSS وJavaScript.","الوظيفة مناسبة كمثال لحديثي التخرج."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"س", logoClass:"logo-green"},
-  {id:"demo-3", title:"منسق موارد بشرية", company:"شركة أبعاد", city:"الرياض", field:"الموارد البشرية", type:"دوام كامل", mode:"هجين", experience:"بدون خبرة", qualification:"البكالوريوس", salary:"6,000 – 7,000 ر.س", postedAt:"2026-11-25T09:00:00Z", description:"بيانات عرض تجريبية لشرح المرشحات فقط. لا تمثل وظيفة متاحة.", requirements:["مثال على إعلان لا يتطلب خبرة.","بكالوريوس في الموارد البشرية أو إدارة الأعمال."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"ب", logoClass:"logo-blue"},
-  {id:"demo-4", title:"محلل بيانات متدرب", company:"مجموعة أفق", city:"الدمام", field:"تقنية المعلومات", type:"تدريب", mode:"هجين", experience:"تدريب", qualification:"الدبلوم", salary:"4,500 – 5,500 ر.س", postedAt:"2026-11-24T09:00:00Z", description:"مثال توضيحي لفرصة تدريبية، وليس إعلانًا حقيقيًا.", requirements:["طالب في السنة الأخيرة أو حديث تخرج.","معرفة أساسية ببرنامج Excel."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"أ", logoClass:"logo-dark"},
-  {id:"demo-5", title:"مصمم تجربة مستخدم مبتدئ", company:"نواة التقنية", city:"الرياض", field:"التصميم", type:"دوام كامل", mode:"هجين", experience:"حديث التخرج", qualification:"البكالوريوس", salary:"7,000 – 8,500 ر.س", postedAt:"2026-11-23T09:00:00Z", description:"بيانات عرض تساعد على تجربة البحث والفلترة، ولا تمثل إعلان توظيف قائمًا.", requirements:["نماذج أعمال أو مشاريع تصميم.","معرفة بأداة Figma ومبادئ التصميم."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"ن", logoClass:"logo-blue"},
-  {id:"demo-6", title:"محاسب مساعد", company:"ركائز الأعمال", city:"جدة", field:"المحاسبة والمالية", type:"دوام جزئي", mode:"حضوري", experience:"بدون خبرة", qualification:"الثانوية", salary:"5,000 – 6,000 ر.س", postedAt:"2026-11-22T09:00:00Z", description:"مثال تجريبي لتوضيح فلترة المؤهل ونوع الدوام، وليس وظيفة حقيقية.", requirements:["هذا المثال لا يشترط خبرة.","دقة في إدخال البيانات واستخدام الجداول."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"ر", logoClass:"logo-orange"},
-  {id:"demo-7", title:"ممثل خدمة عملاء", company:"مدى الإبداع", city:"عن بُعد", field:"خدمة العملاء", type:"دوام كامل", mode:"عن بُعد", experience:"بدون خبرة", qualification:"الثانوية", salary:"5,500 – 6,500 ر.س", postedAt:"2026-11-21T09:00:00Z", description:"مثال توضيحي لدور خدمة عملاء عن بُعد، غير متاح للتقديم.", requirements:["التواصل الجيد.","مثال مناسب لمرشح يبحث عن فرصة أولى."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"م", logoClass:"logo-orange"},
-  {id:"demo-8", title:"مساعد مشاريع", company:"شركة أبعاد", city:"الرياض", field:"الإدارة والأعمال", type:"عقد", mode:"هجين", experience:"مبتدئ", qualification:"الدبلوم", salary:"6,500 – 8,000 ر.س", postedAt:"2026-11-20T09:00:00Z", description:"مثال لمرشحات الخبرة والمؤهل. هذه البيانات ليست إعلانًا حقيقيًا.", requirements:["مهارات تنظيم وتواصل جيدة.","إجادة أساسيات Microsoft Office."], sourceLabel:"بيانات توضيحية", sourceUrl:"", logo:"ب", logoClass:"logo-blue"}
-];
-const PAGE_SIZE = 6;
-const API_BASE = String(window.MASAR_CONFIG?.apiBase || "").trim().replace(/\/$/, "");
-const list = document.querySelector("#jobList");
-const keyword = document.querySelector("#keyword");
-const locationSelect = document.querySelector("#location");
-const fieldFilter = document.querySelector("#fieldFilter");
-const experienceFilter = document.querySelector("#experienceFilter");
-const typeFilter = document.querySelector("#typeFilter");
-const qualificationFilter = document.querySelector("#qualificationFilter");
-const emptyState = document.querySelector("#emptyState");
-const dataStatus = document.querySelector("#dataStatus");
-let page = 1;
-let total = 0;
-let currentJobs = [];
-let debounceTimer;
-let activeRequest;
-const savedKey = "masar-saved-jobs";
-const appliedKey = "masar-applied-jobs";
-const readStore = key => { try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } };
-const legacyDemoIds = {0:"demo-5",1:"demo-1",2:"demo-2",3:"demo-4",4:"demo-8",5:"demo-6"};
-const migrateStoredIds = key => readStore(key).map(id => legacyDemoIds[String(id)] || String(id));
-let savedJobs = migrateStoredIds(savedKey);
-let appliedJobs = migrateStoredIds(appliedKey);
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
-const normalize = text => String(text || "").trim().toLocaleLowerCase("ar").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي");
-function safeHttpsUrl(value) { try { const url = new URL(String(value || "")); return url.protocol === "https:" ? url.href : ""; } catch { return ""; } }
-function formatApiSalary(job) {
-  if (job.minSalary == null && job.maxSalary == null) return "";
-  const currency = job.currency || "";
-  const period = {hourly:"للساعة",weekly:"للأسبوع",fortnightly:"كل أسبوعين",monthly:"شهريًا",annual:"سنويًا"}[job.salaryPeriod] || "";
-  const amount = value => new Intl.NumberFormat("ar-SA", {maximumFractionDigits:0}).format(value);
-  const range = job.minSalary != null && job.maxSalary != null ? `${amount(job.minSalary)} – ${amount(job.maxSalary)}` : amount(job.minSalary ?? job.maxSalary);
-  return `${range}${currency ? ` ${currency}` : ""}${period ? ` ${period}` : ""}`;
-}
+/* منصة مسار — منطق الواجهة. كل البيانات تأتي من /api (مصادر وظائف حقيقية). */
+(() => {
+  "use strict";
 
-function filters() {
-  return {q:keyword.value.trim(), city:locationSelect.value, field:fieldFilter.value, experience:experienceFilter.value, type:typeFilter.value, qualification:qualificationFilter.value, sort:document.querySelector("#sort").value};
-}
-function experienceMatches(job, selected) {
-  const value = normalize(`${job.experience || ""} ${job.seniority || ""}`);
-  if (selected === "no-experience") return /بدون خبرة|لا يشترط خبرة|no experience/i.test(value);
-  if (selected === "graduate") return /حديث التخرج|خريج|graduate|intern/i.test(value);
-  if (selected === "entry") return /مبتدئ|junior|entry.level|0.?2/i.test(value);
-  if (selected === "experienced") return /متوسط|خبير|senior|mid.level|manager/i.test(value);
-  return true;
-}
-function demoMatches(job, f) {
-  return (!f.q || normalize(`${job.title} ${job.company}`).includes(normalize(f.q))) &&
-    (!f.city || normalize(job.city).includes(normalize(f.city)) || (f.city === "عن بُعد" && job.mode === "عن بُعد")) &&
-    (!f.field || job.field === f.field) && experienceMatches(job, f.experience) &&
-    (!f.type || (f.type === "عن بُعد" ? job.mode === "عن بُعد" : job.type === f.type)) &&
-    (!f.qualification || job.qualification === f.qualification || job.qualification === "لا يشترط");
-}
-function apiQuery(f) {
-  const params = new URLSearchParams({page:String(page), pageSize:String(PAGE_SIZE), sort:f.sort || "newest"});
-  for (const [key,value] of Object.entries(f)) if (value && key !== "sort") params.set(key,value);
-  return params;
-}
-function normalizeApiJob(job) {
-  return {...job,
-    id:String(job.id ?? job.guid ?? job.sourceId ?? ""),
-    title:job.title || "وظيفة بدون عنوان",
-    company:job.company || job.companyName || "جهة التوظيف",
-    city:job.city || job.location || (job.locationRestrictions?.join("، ")) || "غير محدد",
-    field:job.field || job.category || job.categories?.[0] || "غير محدد",
-    type:job.type || job.employmentType || "غير محدد",
-    mode:job.mode || (job.remote || Array.isArray(job.locationRestrictions) ? "عن بُعد" : "حضوري"),
-    experience:job.experience || (Array.isArray(job.seniority) ? job.seniority.join("، ") : job.seniority) || "غير محدد",
-    qualification:job.qualification || "غير محدد",
-    salary:job.salary || formatApiSalary(job),
-    postedAt:job.postedAt || job.pubDate || job.publicationDate || "",
-    description:job.description || job.excerpt || "",
-    requirements:Array.isArray(job.requirements) ? job.requirements : [],
-    sourceLabel:job.sourceLabel || job.source || job.provider || "مصدر غير محدد",
-    sourceUrl:safeHttpsUrl(job.sourceUrl || job.applicationLink || job.url),
-    applicationUrl:safeHttpsUrl(job.applicationUrl || job.applicationLink || job.url),
-    logo:job.logo || String(job.company || job.companyName || "و").slice(0,1),
-    logoClass:job.logoClass || "logo-blue",
-    demo:false
+  const state = {
+    q: "",
+    city: "",
+    field: "",
+    type: "",
+    experience: "",
+    source: "",
+    sort: "newest",
+    page: 1,
+    pageSize: 6,
+    total: 0,
+    jobs: [],
+    savedJobs: [],
+    savedIds: new Set(),
+    user: null,
+    currentJob: null,
+    pendingSaveId: null,
+    loading: false,
   };
-}
-function updatePagination() {
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  document.querySelector("#pageInfo").textContent = `صفحة ${page} من ${pageCount}`;
-  document.querySelector("#prevPage").disabled = page <= 1;
-  document.querySelector("#nextPage").disabled = page >= pageCount;
-  document.querySelector("#pagination").hidden = total === 0;
-}
-function renderJobs(jobs) {
-  currentJobs = jobs;
-  list.innerHTML = jobs.map(job => {
-    const id = String(job.id), isSaved = savedJobs.includes(id);
-    const source = job.demo ? `<span class="source-label demo-label">بيانات توضيحية</span>` : job.sourceUrl ? `<a class="source-label" href="${escapeHTML(job.sourceUrl)}" target="_blank" rel="noopener noreferrer">المصدر: ${escapeHTML(job.sourceLabel)}</a>` : `<span class="source-label">المصدر غير محدد</span>`;
-    return `<article class="job-card"><div class="job-top"><div class="job-identity"><span class="company-mark ${escapeHTML(job.logoClass)}">${escapeHTML(job.logo)}</span><div><h3 class="job-title">${escapeHTML(job.title)}</h3><span class="company-name">${escapeHTML(job.company)}</span></div></div><button class="save-job ${isSaved ? "saved" : ""}" aria-label="${isSaved ? "إزالة من" : "حفظ"} المفضلة: ${escapeHTML(job.title)}" aria-pressed="${isSaved}" data-save="${escapeHTML(id)}" type="button">${isSaved ? "♥" : "♡"}</button></div><div class="job-tags"><span class="job-tag type">${escapeHTML(job.type)}</span><span class="job-tag">⌖ ${escapeHTML(job.city)}</span><span class="job-tag">${escapeHTML(job.experience)}</span><span class="job-tag">${escapeHTML(job.qualification)}</span></div><div class="job-meta"><span>${escapeHTML(job.field)}</span>${source}</div><div class="job-bottom"><span class="salary">${escapeHTML(job.salary || "الراتب غير محدد")}</span><span class="job-age">${escapeHTML(formatDate(job.postedAt))}</span><button class="details-button" type="button" data-job="${escapeHTML(id)}">التفاصيل ←</button></div></article>`;
-  }).join("");
-  document.querySelector("#resultsCount").textContent = `عرض ${jobs.length} من ${total} وظيفة`;
-  emptyState.hidden = total > 0;
-  list.querySelectorAll("[data-save]").forEach(button => button.addEventListener("click", () => {
-    const id = button.dataset.save;
-    savedJobs = savedJobs.includes(id) ? savedJobs.filter(item => item !== id) : [...savedJobs, id];
-    try { localStorage.setItem(savedKey, JSON.stringify(savedJobs)); } catch {}
-    renderJobs(currentJobs);
-  }));
-  list.querySelectorAll("[data-job]").forEach(button => button.addEventListener("click", () => openJobDetails(currentJobs.find(job => String(job.id) === button.dataset.job))));
-  updatePagination();
-}
-function formatDate(value) {
-  if (!value) return "تاريخ النشر غير محدد";
-  const date = typeof value === "number" ? new Date(value < 1e12 ? value * 1000 : value) : new Date(value);
-  return Number.isNaN(date.getTime()) ? "تاريخ النشر غير محدد" : `نُشر ${new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {dateStyle:"medium"}).format(date)}`;
-}
-async function loadJobs() {
-  const f = filters();
-  if (API_BASE) {
-    activeRequest?.abort(); activeRequest = new AbortController();
-    dataStatus.textContent = "جارٍ جلب الوظائف من مصدر المنصة…"; dataStatus.className = "data-status loading";
+
+  const $ = id => document.getElementById(id);
+  const dateFormatter = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      ...options,
+    });
+    let payload = null;
     try {
-      const response = await fetch(`${API_BASE}/jobs?${apiQuery(f)}`, {headers:{Accept:"application/json"}, signal:activeRequest.signal, credentials:"same-origin"});
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      const jobs = Array.isArray(payload.data) ? payload.data : payload.jobs;
-      if (!Array.isArray(jobs)) throw new Error("صيغة استجابة الوظائف غير صحيحة");
-      total = Number(payload.total ?? payload.totalCount ?? jobs.length);
-      page = Number(payload.page ?? page);
-      renderJobs(jobs.map(normalizeApiJob));
-      const refreshed = payload.updatedAt ? ` آخر تحديث: ${formatDate(payload.updatedAt)}.` : "";
-      dataStatus.textContent = `الوظائف معروضة من المصدر المرتبط بالخادم. تحقق من المصدر الأصلي قبل التقديم.${refreshed}`;
-      dataStatus.className = "data-status live";
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      total = 0; renderJobs([]);
-      dataStatus.textContent = "تعذر جلب الوظائف من الخادم. تحقق من اتصال الـBackend، ولم نعرض بيانات تجريبية على أنها وظائف حقيقية.";
-      dataStatus.className = "data-status error";
+      payload = await response.json();
+    } catch {
+      payload = null;
     }
-    return;
+    if (!response.ok) {
+      const error = new Error(payload?.error || "تعذر إكمال الطلب. حاول مرة أخرى.");
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
   }
-  const matches = DEMO_JOBS.filter(job => demoMatches(job, f));
-  matches.sort((a,b) => (new Date(b.postedAt) - new Date(a.postedAt)) * (f.sort === "oldest" ? -1 : 1));
-  const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  if (page > pages) page = pages;
-  total = matches.length;
-  dataStatus.textContent = "وضع العرض: البيانات التالية أمثلة توضيحية وليست وظائف حقيقية. اربط Backend لعرض فرص موثقة.";
-  dataStatus.className = "data-status demo-status";
-  renderJobs(matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(job => ({...job, demo:true})));
-}
-function scheduleSearch(resetPage = true) {
-  if (resetPage) page = 1;
-  clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(loadJobs, 250);
-}
-function openJobDetails(job) {
-  if (!job) return;
-  const logo = document.querySelector("#dialogLogo");
-  logo.textContent = job.logo || "و"; logo.className = `company-mark ${job.logoClass || "logo-blue"}`;
-  document.querySelector("#dialogTitle").textContent = job.title;
-  document.querySelector("#dialogCompany").textContent = job.company;
-  document.querySelector("#dialogTags").innerHTML = [job.type, job.city, job.field, job.experience, job.qualification].map(tag => `<span>${escapeHTML(tag)}</span>`).join("");
-  document.querySelector("#dialogDescription").textContent = job.description || "لا يوجد وصف إضافي.";
-  document.querySelector("#dialogRequirements").innerHTML = (job.requirements || []).map(item => `<li>${escapeHTML(item)}</li>`).join("");
-  const apply = document.querySelector("#applyButton"), interest = document.querySelector("#interestButton"), note = document.querySelector("#applyNote"), id = String(job.id);
-  interest.hidden = !job.demo;
-  interest.disabled = appliedJobs.includes(id);
-  interest.textContent = appliedJobs.includes(id) ? "تم حفظ اهتمامك على هذا الجهاز ✓" : "سجّل اهتمامًا تجريبيًا";
-  interest.onclick = () => {
-    if (!appliedJobs.includes(id)) appliedJobs.push(id);
-    try { localStorage.setItem(appliedKey, JSON.stringify(appliedJobs)); } catch {}
-    interest.textContent = "تم حفظ اهتمامك على هذا الجهاز ✓"; interest.disabled = true;
-    note.textContent = "حُفظ الاهتمام محليًا فقط؛ لم يُرسل طلب توظيف إلى أي جهة.";
-  };
-  if (job.demo) {
-    apply.hidden = true; apply.removeAttribute("href"); apply.setAttribute("aria-disabled","true"); apply.classList.add("disabled");
-    note.textContent = "هذه بيانات توضيحية؛ لا يوجد تقديم لهذه الوظيفة.";
-  } else if (job.applicationUrl) {
-    apply.hidden = false; apply.href = job.applicationUrl; apply.setAttribute("aria-disabled","false"); apply.classList.remove("disabled");
-    note.textContent = `رابط التقديم والمصدر: ${job.sourceLabel || "جهة النشر"}. ستغادر منصة مسار عند المتابعة.`;
-  } else {
-    apply.hidden = false; apply.removeAttribute("href"); apply.setAttribute("aria-disabled","true"); apply.classList.add("disabled");
-    note.textContent = "لا يتوفر رابط تقديم في بيانات الإعلان.";
+
+  function debounce(fn, wait = 400) {
+    let timer = null;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), wait);
+    };
   }
-  document.querySelector("#jobDialog").showModal();
-}
-for (const id of ["location","fieldFilter","experienceFilter","typeFilter","qualificationFilter","sort"]) document.querySelector(`#${id}`).addEventListener("change", () => {
-  document.querySelectorAll(".filter-chip").forEach(chip => chip.setAttribute("aria-pressed", String(chip.dataset.quick === experienceFilter.value)));
-  scheduleSearch();
-});
-keyword.addEventListener("input", () => scheduleSearch());
-keyword.addEventListener("keydown", event => { if (event.key === "Enter") { clearTimeout(debounceTimer); loadJobs(); } });
-document.querySelector("#searchButton").addEventListener("click", () => { clearTimeout(debounceTimer); loadJobs(); document.querySelector("#jobs").scrollIntoView({behavior:"smooth"}); });
-document.querySelector("#clearFilters").addEventListener("click", () => {
-  keyword.value = ""; locationSelect.value = ""; fieldFilter.value = ""; experienceFilter.value = ""; typeFilter.value = ""; qualificationFilter.value = ""; document.querySelector("#sort").value = "newest";
-  document.querySelectorAll(".filter-chip").forEach(chip => chip.setAttribute("aria-pressed","false")); scheduleSearch();
-});
-document.querySelectorAll(".filter-chip").forEach(button => button.addEventListener("click", () => {
-  const next = experienceFilter.value === button.dataset.quick ? "" : button.dataset.quick;
-  experienceFilter.value = next;
-  document.querySelectorAll(".filter-chip").forEach(chip => chip.setAttribute("aria-pressed", String(chip.dataset.quick === next)));
-  scheduleSearch();
-}));
-document.querySelector("#allJobs").addEventListener("click", event => { event.preventDefault(); document.querySelector("#clearFilters").click(); });
-document.querySelector("#prevPage").addEventListener("click", () => { if (page > 1) { page--; loadJobs(); } });
-document.querySelector("#nextPage").addEventListener("click", () => { if (page < Math.ceil(total / PAGE_SIZE)) { page++; loadJobs(); } });
-const menuToggle = document.querySelector(".menu-toggle"), mainNav = document.querySelector(".main-nav");
-menuToggle.addEventListener("click", () => { const open = mainNav.classList.toggle("mobile-open"); menuToggle.setAttribute("aria-expanded", String(open)); });
-mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => { mainNav.classList.remove("mobile-open"); menuToggle.setAttribute("aria-expanded","false"); }));
-document.querySelector("#closeDialog").addEventListener("click", () => document.querySelector("#jobDialog").close());
-document.querySelector("#jobDialog").addEventListener("click", event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-loadJobs();
+
+  function postedLabel(job) {
+    if (!job.postedAt) return "تاريخ النشر غير متوفر";
+    const date = new Date(job.postedAt);
+    if (Number.isNaN(date.getTime())) return "تاريخ النشر غير متوفر";
+    const days = Math.floor((Date.now() - date.getTime()) / 86400000);
+    if (days <= 0) return "نُشر اليوم";
+    if (days === 1) return "نُشر قبل يوم";
+    if (days === 2) return "نُشر قبل يومين";
+    if (days < 11) return `نُشر قبل ${days} أيام`;
+    return `نُشر في ${dateFormatter.format(date)}`;
+  }
+
+  function setStatus(kind, message) {
+    const box = $("dataStatus");
+    if (!box) return;
+    box.className = `data-status ${kind}`;
+    box.textContent = message;
+  }
+
+  function showMessage(text) {
+    const box = $("dataStatus");
+    if (!box) return;
+    box.className = "data-status error";
+    box.innerHTML = `${escapeHtml(text)} <button type="button" class="retry-btn" id="retryBtn">إعادة المحاولة</button>`;
+    $("retryBtn")?.addEventListener("click", () => loadJobs());
+  }
+
+  /* ------------------------------- عرض الوظائف ------------------------------- */
+
+  function jobCard(job) {
+    const saved = state.savedIds.has(job.id);
+    const title = job.titleAr || job.title;
+    const subtitle = job.titleAr ? `${job.company} · ${job.title}` : job.company;
+    const tags = [
+      `<span class="job-tag type">${escapeHtml(job.cityAr)}</span>`,
+      `<span class="job-tag">${escapeHtml(job.typeAr)}</span>`,
+      `<span class="job-tag">${escapeHtml(job.fieldAr)}</span>`,
+      `<span class="job-tag">${escapeHtml(job.experienceAr)}</span>`,
+    ];
+    if (job.salaryAr) tags.push(`<span class="job-tag salary-tag">${escapeHtml(job.salaryAr)}</span>`);
+
+    return `<article class="job-card" data-job-id="${escapeHtml(job.id)}">
+      <div class="job-top">
+        <div class="job-identity">
+          <span class="company-mark logo-blue">${escapeHtml(job.logo || "و")}</span>
+          <div>
+            <h3 class="job-title">${escapeHtml(title)}</h3>
+            <span class="company-name">${escapeHtml(subtitle)}</span>
+          </div>
+        </div>
+        <button class="save-job${saved ? " saved" : ""}" type="button" data-save="${escapeHtml(job.id)}" aria-pressed="${saved}" aria-label="${saved ? "إلغاء حفظ الوظيفة" : "حفظ الوظيفة في المفضلة"}">${saved ? "★" : "☆"}</button>
+      </div>
+      <div class="job-tags">${tags.join("")}</div>
+      <div class="job-bottom">
+        <span class="job-age">${escapeHtml(postedLabel(job))}</span>
+        <span class="source-label" title="مصدر الوظيفة">المصدر: ${escapeHtml(job.sourceLabel)}</span>
+        <button class="details-button" type="button" data-details="${escapeHtml(job.id)}">تفاصيل الوظيفة ←</button>
+      </div>
+    </article>`;
+  }
+
+  function renderJobs() {
+    const list = $("jobList");
+    const empty = $("emptyState");
+    if (!list) return;
+    if (!state.jobs.length) {
+      list.innerHTML = "";
+      empty.hidden = false;
+      $("resultsCount").textContent = "";
+    } else {
+      empty.hidden = true;
+      list.innerHTML = state.jobs.map(jobCard).join("");
+      const from = (state.page - 1) * state.pageSize + 1;
+      const to = from + state.jobs.length - 1;
+      $("resultsCount").textContent = `عرض ${from}–${to} من ${state.total} وظيفة`;
+    }
+    renderPagination();
+  }
+
+  function renderPagination() {
+    const pagination = $("pagination");
+    if (!pagination) return;
+    const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+    pagination.hidden = pages <= 1;
+    $("pageInfo").textContent = `صفحة ${state.page} من ${pages}`;
+    $("prevPage").disabled = state.page <= 1;
+    $("nextPage").disabled = state.page >= pages;
+  }
+
+  function renderFavorites() {
+    const list = $("favoriteList");
+    const empty = $("favoritesEmpty");
+    if (!list) return;
+    if (!state.user) {
+      list.innerHTML = "";
+      empty.hidden = false;
+      empty.textContent = "سجّل الدخول لعرض الوظائف المحفوظة في حسابك.";
+      return;
+    }
+    if (!state.savedJobs.length) {
+      list.innerHTML = "";
+      empty.hidden = false;
+      empty.textContent = "لم تحفظ أي وظيفة بعد. اضغط رمز النجمة في أي وظيفة لإضافتها هنا.";
+      return;
+    }
+    empty.hidden = true;
+    list.innerHTML = state.savedJobs.map(jobCard).join("");
+  }
+
+  function renderCompanies(companies) {
+    const box = $("companyList");
+    if (!box) return;
+    if (!companies?.length) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = companies
+      .map(company => `<span><span class="company-symbol logo-blue">${escapeHtml(company.logo || "و")}</span>${escapeHtml(company.name)}</span>`)
+      .join("");
+  }
+
+  function updateFacets(facets) {
+    if (!facets) return;
+    fillSelect($("location"), facets.cities, "كل المدن");
+    fillSelect($("cityFilter"), facets.cities, "كل المدن");
+    fillSelect($("fieldFilter"), facets.fields, "كل المجالات");
+    fillSelect($("typeFilter"), facets.types, "كل أنواع الدوام");
+    fillSelect($("sourceFilter"), facets.sources, "كل المصادر");
+  }
+
+  function fillSelect(select, options, placeholder) {
+    if (!select || !Array.isArray(options)) return;
+    const current = select.value;
+    const items = options
+      .map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)} (${option.count})</option>`)
+      .join("");
+    select.innerHTML = `<option value="">${placeholder}</option>${items}`;
+    if (current && options.some(option => option.value === current)) select.value = current;
+  }
+
+  /* --------------------------------- التحميل --------------------------------- */
+
+  async function loadJobs({ scroll = false } = {}) {
+    if (state.loading) return;
+    state.loading = true;
+    setStatus("loading", "جارٍ تحميل الوظائف من المصادر…");
+    const params = new URLSearchParams({
+      page: String(state.page),
+      pageSize: String(state.pageSize),
+      sort: state.sort,
+    });
+    for (const key of ["q", "city", "field", "type", "experience", "source"]) {
+      if (state[key]) params.set(key, state[key]);
+    }
+    try {
+      const result = await api(`/api/jobs?${params.toString()}`);
+      state.jobs = Array.isArray(result.data) ? result.data : [];
+      state.total = Number(result.total) || 0;
+      if (state.page > 1 && !state.jobs.length) {
+        state.page = Math.max(1, Math.ceil(state.total / state.pageSize));
+        state.loading = false;
+        return loadJobs();
+      }
+      renderJobs();
+      updateFacets(result.facets);
+      const updated = result.updatedAt
+        ? `آخر تحديث للمصادر: ${dateFormatter.format(new Date(result.updatedAt))}`
+        : "المصادر لم تُحدّث بعد";
+      if (result.error) {
+        setStatus("error", `تعذر تحديث بعض المصادر (${result.error}). تُعرض الوظائف المحفوظة من آخر تحديث ناجح.`);
+      } else {
+        setStatus("live", `وظائف حقيقية من ${(result.sources || []).map(source => source.name).join(" و")} — ${updated}`);
+      }
+      if (scroll) $("jobs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      state.jobs = [];
+      renderJobs();
+      showMessage(error.message || "تعذر تحميل الوظائف. تأكد من الاتصال ثم أعد المحاولة.");
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  async function loadMeta() {
+    try {
+      const meta = await api("/api/meta");
+      const options = Array.isArray(meta.experienceOptions) ? meta.experienceOptions : [];
+      const html = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join("");
+      $("experienceFilter").innerHTML = `<option value="">كل المستويات</option>${html}`;
+      $("profileExperience").innerHTML = html;
+    } catch {
+      $("experienceFilter").innerHTML = '<option value="">كل المستويات</option>';
+    }
+  }
+
+  async function loadCompanies() {
+    try {
+      const data = await api("/api/companies");
+      renderCompanies(data.companies);
+    } catch {
+      renderCompanies([]);
+    }
+  }
+
+  async function loadSession() {
+    try {
+      const data = await api("/api/auth/me");
+      applySession(data.user, data.savedJobs);
+    } catch {
+      applySession(null, []);
+    }
+  }
+
+  function applySession(user, savedJobs = []) {
+    state.user = user || null;
+    state.savedJobs = Array.isArray(savedJobs) ? savedJobs : [];
+    state.savedIds = new Set(state.savedJobs.map(job => job.id));
+    renderAccount();
+    renderProfile();
+    renderJobs();
+    renderFavorites();
+  }
+
+  function renderAccount() {
+    const loggedIn = Boolean(state.user);
+    $("loginLink").hidden = loggedIn;
+    $("signupLink").hidden = loggedIn;
+    $("accountChip").hidden = !loggedIn;
+    $("logoutBtn").hidden = !loggedIn;
+    if (loggedIn) {
+      $("accountName").textContent = state.user.name;
+      $("accountAvatar").textContent = String(state.user.name || "م").trim().slice(0, 1);
+    }
+  }
+
+  function renderProfile() {
+    const form = $("profileForm");
+    const guest = $("profileGuest");
+    if (!form || !guest) return;
+    if (!state.user) {
+      form.hidden = true;
+      guest.hidden = false;
+      return;
+    }
+    guest.hidden = true;
+    form.hidden = false;
+    form.elements.name.value = state.user.name || "";
+    form.elements.email.value = state.user.email || "";
+    form.elements.city.value = state.user.city || "";
+    form.elements.field.value = state.user.field || "";
+    form.elements.experience.value = state.user.experience || "entry";
+    form.elements.education.value = state.user.education || "";
+    form.elements.skills.value = (state.user.skills || []).join("، ");
+    form.elements.bio.value = state.user.bio || "";
+    $("profileStatus").textContent = "";
+  }
+
+  /* -------------------------------- المفضلة -------------------------------- */
+
+  async function toggleSave(jobId) {
+    if (!state.user) {
+      state.pendingSaveId = jobId;
+      openAuth("login", "سجّل الدخول أو أنشئ حسابًا لحفظ الوظيفة في مفضلتك.");
+      return;
+    }
+    const saved = state.savedIds.has(jobId);
+    try {
+      const result = saved
+        ? await api(`/api/me/saved/${encodeURIComponent(jobId)}`, { method: "DELETE" })
+        : await api("/api/me/saved", { method: "POST", body: JSON.stringify({ jobId }) });
+      state.savedJobs = result.savedJobs || [];
+      state.savedIds = new Set(state.savedJobs.map(job => job.id));
+      renderJobs();
+      renderFavorites();
+      updateDialogSave();
+    } catch (error) {
+      if (error.status === 401) {
+        state.user = null;
+        renderAccount();
+        openAuth("login", "انتهت الجلسة. سجّل الدخول من جديد.");
+        return;
+      }
+      showMessage(error.message || "تعذر تحديث المفضلة.");
+    }
+  }
+
+  function updateDialogSave() {
+    const button = $("dialogSave");
+    if (!button || !state.currentJob) return;
+    const saved = state.savedIds.has(state.currentJob.id);
+    button.textContent = saved ? "إزالة من المفضلة" : "حفظ في المفضلة";
+    button.dataset.saved = saved ? "true" : "false";
+  }
+
+  /* ------------------------------ تفاصيل الوظيفة ------------------------------ */
+
+  async function openJob(jobId) {
+    const dialog = $("jobDialog");
+    if (!dialog) return;
+    $("dialogTitle").textContent = "جارٍ تحميل التفاصيل…";
+    $("dialogCompany").textContent = "";
+    $("dialogTags").innerHTML = "";
+    $("dialogFacts").innerHTML = "";
+    $("dialogDescription").textContent = "";
+    $("dialogOriginal").textContent = "";
+    $("applyButton").removeAttribute("href");
+    $("applyButton").classList.add("disabled");
+    $("applyNote").textContent = "";
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+
+    try {
+      const data = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
+      const job = data.job;
+      state.currentJob = job;
+      $("dialogTitle").textContent = job.titleAr || job.title;
+      $("dialogCompany").textContent = job.titleAr ? `${job.company} · ${job.title}` : job.company;
+      $("dialogLogo").textContent = job.logo || "و";
+      $("dialogLogo").className = "company-mark logo-blue";
+      $("dialogTags").innerHTML = [
+        job.cityAr,
+        job.typeAr,
+        job.fieldAr,
+        job.experienceAr,
+        job.availabilityAr,
+      ]
+        .filter(Boolean)
+        .map(tag => `<span>${escapeHtml(tag)}</span>`)
+        .join("");
+      $("dialogFacts").innerHTML = `
+        <div><small>المصدر</small><b>${escapeHtml(job.sourceLabel)}</b></div>
+        <div><small>تاريخ النشر</small><b>${escapeHtml(postedLabel(job))}</b></div>
+        <div><small>نطاق التوظيف</small><b>${escapeHtml(job.locationDetailAr)}</b></div>
+        ${job.salaryAr ? `<div><small>الراتب المذكور</small><b>${escapeHtml(job.salaryAr)}</b></div>` : ""}`;
+      $("dialogDescription").textContent = job.descriptionAr || "";
+      $("dialogOriginal").textContent = job.descriptionOriginal || "لا يتوفر نص إضافي من المصدر.";
+      const apply = $("applyButton");
+      apply.href = job.applicationUrl;
+      apply.classList.remove("disabled");
+      apply.innerHTML = `التقديم عبر ${escapeHtml(job.sourceLabelAr || job.sourceLabel)} <span>←</span>`;
+      $("applyNote").innerHTML = `يفتح رابط الإعلان الأصلي على ${escapeHtml(job.sourceLabel)} في نافذة جديدة.`;
+      updateDialogSave();
+    } catch (error) {
+      $("dialogTitle").textContent = "تعذر تحميل تفاصيل الوظيفة";
+      $("dialogDescription").textContent = error.message;
+    }
+  }
+
+  function closeDialog() {
+    const dialog = $("jobDialog");
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  /* ------------------------------- الدخول والحساب ------------------------------- */
+
+  function openAuth(tab = "login", message = "") {
+    const dialog = $("authDialog");
+    if (!dialog) return;
+    switchAuthTab(tab);
+    $("authError").textContent = message;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    const form = tab === "signup" ? $("signupForm") : $("loginForm");
+    form?.elements.email?.focus();
+  }
+
+  function closeAuth() {
+    const dialog = $("authDialog");
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+    $("authError").textContent = "";
+  }
+
+  function switchAuthTab(tab) {
+    const isSignup = tab === "signup";
+    $("loginForm").hidden = isSignup;
+    $("signupForm").hidden = !isSignup;
+    $("loginTab").classList.toggle("selected", !isSignup);
+    $("signupTab").classList.toggle("selected", isSignup);
+    $("loginTab").setAttribute("aria-selected", String(!isSignup));
+    $("signupTab").setAttribute("aria-selected", String(isSignup));
+    $("authTitle").textContent = isSignup ? "إنشاء حساب في مسار" : "تسجيل الدخول إلى مسار";
+    $("authError").textContent = "";
+  }
+
+  async function handleAuthSubmit(event, mode) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const errorBox = $("authError");
+    errorBox.textContent = "";
+    const payload = {
+      email: form.elements.email.value.trim(),
+      password: form.elements.password.value,
+    };
+    if (mode === "signup") {
+      payload.name = form.elements.name.value.trim();
+      payload.city = form.elements.city?.value.trim() || "";
+    }
+    if (!payload.email || !payload.password) {
+      errorBox.textContent = "يرجى إكمال الحقول المطلوبة.";
+      return;
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const data = await api(`/api/auth/${mode}`, { method: "POST", body: JSON.stringify(payload) });
+      applySession(data.user, data.user?.savedJobs || []);
+      closeAuth();
+      form.reset();
+      if (state.pendingSaveId) {
+        const jobId = state.pendingSaveId;
+        state.pendingSaveId = null;
+        await toggleSave(jobId);
+      }
+      $("profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      errorBox.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+    } catch {
+      /* حتى لو فشل الطلب نُحدّث الواجهة */
+    }
+    applySession(null, []);
+  }
+
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = $("profileStatus");
+    status.textContent = "جارٍ الحفظ…";
+    const payload = {
+      name: form.elements.name.value.trim(),
+      city: form.elements.city.value.trim(),
+      field: form.elements.field.value.trim(),
+      experience: form.elements.experience.value,
+      education: form.elements.education.value.trim(),
+      skills: form.elements.skills.value,
+      bio: form.elements.bio.value,
+    };
+    try {
+      const data = await api("/api/me", { method: "PATCH", body: JSON.stringify(payload) });
+      state.user = data.user;
+      state.savedJobs = data.user.savedJobs || state.savedJobs;
+      state.savedIds = new Set(state.savedJobs.map(job => job.id));
+      renderAccount();
+      status.textContent = "تم حفظ بياناتك بنجاح.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  /* --------------------------------- الأحداث --------------------------------- */
+
+  function syncCity(value) {
+    state.city = value;
+    $("location").value = value;
+    $("cityFilter").value = value;
+  }
+
+  function readFilters() {
+    state.field = $("fieldFilter").value;
+    state.type = $("typeFilter").value;
+    state.experience = $("experienceFilter").value;
+    state.source = $("sourceFilter").value;
+    state.sort = $("sort").value || "newest";
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.setAttribute("aria-pressed", String(chip.dataset.quick === state.experience));
+      chip.classList.toggle("selected", chip.dataset.quick === state.experience);
+    });
+  }
+
+  function resetFilters() {
+    state.q = "";
+    $("keyword").value = "";
+    syncCity("");
+    $("fieldFilter").value = "";
+    $("typeFilter").value = "";
+    $("experienceFilter").value = "";
+    $("sourceFilter").value = "";
+    $("sort").value = "newest";
+    readFilters();
+    state.page = 1;
+    loadJobs({ scroll: true });
+  }
+
+  function bindEvents() {
+    const runSearch = () => {
+      state.q = $("keyword").value.trim();
+      state.page = 1;
+      loadJobs({ scroll: true });
+    };
+
+    $("searchButton")?.addEventListener("click", runSearch);
+    $("keyword")?.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        runSearch();
+      }
+    });
+    $("keyword")?.addEventListener("input", debounce(runSearch, 450));
+
+    $("location")?.addEventListener("change", event => {
+      syncCity(event.target.value);
+      state.page = 1;
+      loadJobs();
+    });
+    $("cityFilter")?.addEventListener("change", event => {
+      syncCity(event.target.value);
+      state.page = 1;
+      loadJobs();
+    });
+
+    for (const id of ["fieldFilter", "typeFilter", "experienceFilter", "sourceFilter", "sort"]) {
+      $(id)?.addEventListener("change", () => {
+        readFilters();
+        state.page = 1;
+        loadJobs();
+      });
+    }
+
+    $("clearFilters")?.addEventListener("click", resetFilters);
+    $("allJobs")?.addEventListener("click", event => {
+      event.preventDefault();
+      resetFilters();
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const value = chip.dataset.quick;
+        $("experienceFilter").value = state.experience === value ? "" : value;
+        readFilters();
+        state.page = 1;
+        loadJobs({ scroll: true });
+      });
+    });
+
+    $("prevPage")?.addEventListener("click", () => {
+      if (state.page <= 1) return;
+      state.page -= 1;
+      loadJobs({ scroll: true });
+    });
+    $("nextPage")?.addEventListener("click", () => {
+      state.page += 1;
+      loadJobs({ scroll: true });
+    });
+
+    document.addEventListener("click", event => {
+      const saveButton = event.target.closest("[data-save]");
+      if (saveButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleSave(saveButton.dataset.save);
+        return;
+      }
+      const detailsButton = event.target.closest("[data-details]");
+      if (detailsButton) {
+        event.preventDefault();
+        openJob(detailsButton.dataset.details);
+        return;
+      }
+      const card = event.target.closest(".job-card");
+      if (card?.dataset.jobId) openJob(card.dataset.jobId);
+    });
+
+    $("closeDialog")?.addEventListener("click", closeDialog);
+    $("jobDialog")?.addEventListener("click", event => {
+      if (event.target === $("jobDialog")) closeDialog();
+    });
+    $("dialogSave")?.addEventListener("click", () => {
+      if (state.currentJob) toggleSave(state.currentJob.id);
+    });
+
+    $("loginLink")?.addEventListener("click", event => {
+      event.preventDefault();
+      openAuth("login");
+    });
+    $("signupLink")?.addEventListener("click", event => {
+      event.preventDefault();
+      openAuth("signup");
+    });
+    $("profileLoginBtn")?.addEventListener("click", () => openAuth("login"));
+    $("closeAuth")?.addEventListener("click", closeAuth);
+    $("authDialog")?.addEventListener("click", event => {
+      if (event.target === $("authDialog")) closeAuth();
+    });
+    document.querySelectorAll("[data-auth-tab]").forEach(tab => {
+      tab.addEventListener("click", () => switchAuthTab(tab.dataset.authTab));
+    });
+    $("loginForm")?.addEventListener("submit", event => handleAuthSubmit(event, "login"));
+    $("signupForm")?.addEventListener("submit", event => handleAuthSubmit(event, "signup"));
+    $("logoutBtn")?.addEventListener("click", handleLogout);
+    $("profileForm")?.addEventListener("submit", handleProfileSubmit);
+
+    const menuToggle = document.querySelector(".menu-toggle");
+    const nav = $("mainNav");
+    menuToggle?.addEventListener("click", () => {
+      const open = nav.classList.toggle("mobile-open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+    });
+    nav?.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        nav.classList.remove("mobile-open");
+        menuToggle?.setAttribute("aria-expanded", "false");
+        nav.querySelectorAll("a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+  }
+
+  function init() {
+    bindEvents();
+    loadMeta();
+    loadSession();
+    loadJobs();
+    loadCompanies();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
