@@ -641,6 +641,24 @@
       loadJobs();
     });
 
+    $("region")?.addEventListener("change", event => {
+      syncRegion(event.target.value);
+      syncCity("");
+      state.page = 1;
+      loadJobs();
+    });
+    $("regionFilter")?.addEventListener("change", event => {
+      syncRegion(event.target.value);
+      syncCity("");
+      state.page = 1;
+      loadJobs();
+    });
+    $("modeFilter")?.addEventListener("change", event => {
+      state.mode = event.target.value;
+      state.page = 1;
+      loadJobs();
+    });
+
     for (const id of ["fieldFilter", "typeFilter", "experienceFilter", "sourceFilter", "sort"]) {
       $(id)?.addEventListener("change", () => {
         readFilters();

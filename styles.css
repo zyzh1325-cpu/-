@@ -14,3 +14,25 @@
 /* ---------- حقائق الوظيفة في نافذة التفاصيل ---------- */
 .dialog-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:18px}.dialog-facts small{display:block;font-size:10px;color:var(--muted)}.dialog-facts b{font-size:12px;color:var(--ink);font-weight:700}.original-block{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:14px}.original-block summary{font-size:11px;color:var(--teal);cursor:pointer;font-weight:700}.original-block .dialog-description{max-height:220px;overflow:auto}.dialog-description{white-space:pre-wrap}.salary-tag{background:#eaf7f0;color:#287452;font-weight:700}.retry-btn{border:0;background:#a33f31;color:#fff;font:inherit;font-size:10px;border-radius:6px;padding:5px 9px;margin-inline-start:8px;cursor:pointer}
 @media(max-width:620px){.favorites-section,.profile-section{padding:0 0 32px}.profile-form{grid-template-columns:1fr;padding:16px}.account-chip{font-size:10px;padding:4px 9px}.account-avatar{width:24px;height:24px;font-size:10px}.logout-btn{font-size:10px;padding:7px 9px}.dialog-facts{grid-template-columns:1fr}.auth-dialog{padding:22px 18px}.job-title{font-size:13px}.data-status{font-size:10px;line-height:1.7}.profile-guest{padding:16px}.favorites-empty{padding:20px}}
+
+/* شارات نوع العمل والمنطقة */
+.job-tag.mode {
+  background: #e8f1fb;
+  color: #1d5b96;
+  border: 1px solid #cfe1f4;
+  font-weight: 700;
+}
+.job-tag.mode-remote {
+  background: #eaf6ef;
+  color: #1c7a4a;
+  border-color: #cfe9da;
+}
+.job-tag.mode-hybrid {
+  background: #fdf1e3;
+  color: #9a5b12;
+  border-color: #f3ddc1;
+}
+.job-tag.region {
+  background: #f2f5f8;
+  color: #43566b;
+}
