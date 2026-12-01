@@ -1,0 +1,14 @@
+{
+  "name": "masar-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "منصة مسار: بحث عن وظائف حقيقية بالعربية مع حساب مستخدم ومفضلة.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  }
+}
