@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { createApp } from "../server.js";
+import { parseBaytListing } from "../lib/providers.js";
 
 const posted = new Date().toISOString();
 
@@ -339,6 +340,185 @@ test("فشل المصدر لا ينتج وظائف وهمية", async () => {
     assert.deepEqual(body.data, []);
     assert.equal(body.total, 0);
     assert.ok(body.error, "الخطأ معلن للمستخدم");
+  } finally {
+    await app.close();
+  }
+});
+
+/* ------------------- وظائف سعودية حضورية/عن بعد/جزئية/تمهير ------------------- */
+
+const baytJobs = [
+  {
+    id: "bayt_901",
+    title: "محاسب",
+    company: "شركة أكمي",
+    locationRestrictions: ["Saudi Arabia"],
+    employmentTypeRaw: "Part-Time",
+    seniorityRaw: ["entry"],
+    categories: [],
+    cityAr: "جدة",
+    regionText: "مكة المكرمة",
+    descriptionHtml: "دوام جزئي في جدة لمن لديه خبرة محدودة.",
+    applicationUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/accountant-901/",
+    sourceUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/accountant-901/",
+    sourceLabel: "Bayt",
+    sourceLabelAr: "بيت",
+    source: "bayt",
+    postedAt: posted,
+    workMode: "onsite",
+  },
+  {
+    id: "bayt_902",
+    title: "مهندس مدني",
+    company: "شركة البناء",
+    locationRestrictions: ["Saudi Arabia"],
+    employmentTypeRaw: "",
+    seniorityRaw: ["entry"],
+    categories: [],
+    cityAr: "الدمام",
+    regionText: "الشرقية",
+    descriptionHtml: "مطلوب مهندس مدني حديث التخرج.",
+    applicationUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/civil-engineer-902/",
+    sourceUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/civil-engineer-902/",
+    sourceLabel: "Bayt",
+    sourceLabelAr: "بيت",
+    source: "bayt",
+    postedAt: posted,
+    workMode: "onsite",
+  },
+  {
+    id: "bayt_903",
+    title: "مساعد إداري - تمهير",
+    company: "شركة تطوير",
+    locationRestrictions: ["Saudi Arabia"],
+    employmentTypeRaw: "Internship",
+    seniorityRaw: ["entry"],
+    categories: [],
+    cityAr: "الرياض",
+    regionText: "الرياض",
+    descriptionHtml: "برنامج تمهير للتدريب على رأس العمل.",
+    applicationUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/tamheer-903/",
+    sourceUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/tamheer-903/",
+    sourceLabel: "Bayt",
+    sourceLabelAr: "بيت",
+    source: "bayt",
+    postedAt: posted,
+    workMode: "onsite",
+    tamheer: true,
+  },
+  {
+    id: "bayt_904",
+    title: "مطور واجهات",
+    company: "شركة رقمية",
+    locationRestrictions: ["Saudi Arabia"],
+    employmentTypeRaw: "",
+    seniorityRaw: ["entry"],
+    categories: [],
+    cityAr: "الرياض",
+    regionText: "الرياض",
+    descriptionHtml: "عمل عن بعد من داخل المملكة.",
+    applicationUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/frontend-904/",
+    sourceUrl: "https://www.bayt.com/ar/saudi-arabia/jobs/frontend-904/",
+    sourceLabel: "Bayt",
+    sourceLabelAr: "بيت",
+    source: "bayt",
+    postedAt: posted,
+    workMode: "remote",
+  },
+];
+
+const saudiProvider = async () => ({
+  jobs: [...rawJobs, ...baytJobs],
+  sources: [{ name: "مصدر اختبار", key: "test", count: rawJobs.length + baytJobs.length, error: null }],
+});
+
+test("محلّل إعلانات بيت يستخرج وظيفة حقيقية برابط تقديم أصلي", () => {
+  const html = `
+  <ul class="row is-m p0 m0">
+    <li data-js-job data-job-id="5512744" class="col is-12 p0">
+      <h2 class="jb-title"><a href="/ar/saudi-arabia/jobs/project-engineer-5512744/" title="مهندس مشروع">مهندس مشروع</a></h2>
+      <div class="job-company-location-wrapper"><div><a href="/ar/company/elite-orient-1/" class="t-default">Elite Orient</a></div></div>
+      <div class="jb-descr"><span class="t-ai t-bold">ملخص: </span>ارفع مسيرتك كمهندس ميكانيكي في الرياض، السعودية.</div>
+      <dl class="m0">
+        <dt class="p0 m20r jb-label-location job-company-location-wrapper"><a href="/ar/saudi-arabia/jobs/jobs-in-al-muhammadiyah-riyadh/"><span>المحمدية</span></a>، <a href="/x"><span>الرياض</span></a>، <a href="/y"><span>السعودية</span></a></dt>
+        <dt class="p0 m20r jb-label-salary">SAR 7,500 - SAR 11,250</dt>
+        <dt class="p0 m20r jb-label-careerlevel">مبتدئ الخبرة</dt>
+      </dl>
+      <span class="t-mute">قبل 3 ساعات</span>
+    </li>
+    <li data-js-job data-job-id="5512745" class="col is-12 p0">
+      <h2 class="jb-title"><a href="/ar/saudi-arabia/jobs/part-time-clerk-5512745/" title="كاتب">كاتب</a></h2>
+      <div class="job-company-location-wrapper"><div><a href="/ar/company/rawaa-2/" class="t-default">شركة رواء</a></div></div>
+      <div class="jb-descr">مطلوب كاتب بدوام جزئي في جدة.</div>
+      <dl class="m0">
+        <dt class="p0 m20r jb-label-location"><a href="/x"><span>جدة</span></a>، <a href="/y"><span>السعودية</span></a></dt>
+      </dl>
+      <span class="t-mute">قبل 5 أيام</span>
+    </li>
+  </ul>`;
+
+  const parsed = parseBaytListing(html);
+  assert.equal(parsed.length, 2, "يستخرج وظيفتين فقط من الصفحة");
+  const first = parsed[0];
+  assert.equal(first.id, "bayt_5512744");
+  assert.equal(first.title, "مهندس مشروع");
+  assert.equal(first.company, "Elite Orient");
+  assert.equal(first.cityAr, "المحمدية");
+  assert.equal(first.regionText, "الرياض");
+  assert.equal(first.salary.min, 7500);
+  assert.equal(first.salary.max, 11250);
+  assert.equal(first.workMode, "onsite");
+  assert.match(first.applicationUrl, /^https:\/\/www\.bayt\.com\/ar\/saudi-arabia\/jobs\//);
+  assert.ok(!Number.isNaN(new Date(first.postedAt).getTime()), "تاريخ النشر حقيقي");
+  assert.equal(parsed[1].employmentTypeRaw, "Part-Time", "يستنتج الدوام الجزئي من نص الإعلان");
+});
+
+test("فلترة المناطق والمدن ونوع الدوام وتمهير على وظائف سعودية", async () => {
+  const app = await startApp(saudiProvider);
+  try {
+    const all = await getJson(app.base, "/api/jobs?pageSize=50");
+    assert.equal(all.status, 200);
+    assert.equal(all.body.total, 7, "وظائف السعودية الحقيقية فقط");
+
+    const regions = all.body.facets.regions;
+    assert.ok(regions.length >= 13, "قائمة المناطق تشمل مناطق المملكة");
+    const makkah = regions.find(region => region.value === "makkah");
+    assert.ok(makkah, "منطقة مكة المكرمة متاحة");
+    assert.ok(makkah.count >= 1);
+    assert.equal(all.body.facets.modes.length, 4, "حضوري/عن بعد/هجين/جزئي");
+
+    const onsite = await getJson(app.base, "/api/jobs?mode=onsite&pageSize=50");
+    assert.equal(onsite.body.total, 3);
+    assert.ok(onsite.body.data.every(job => job.workMode === "onsite"));
+
+    const partTime = await getJson(app.base, "/api/jobs?mode=parttime&pageSize=50");
+    assert.equal(partTime.body.total, 1);
+    assert.equal(partTime.body.data[0].id, "bayt_901");
+    assert.equal(partTime.body.data[0].employmentType, "parttime");
+
+    const remote = await getJson(app.base, "/api/jobs?mode=remote&pageSize=50");
+    assert.equal(remote.body.total, 1);
+    assert.equal(remote.body.data[0].id, "bayt_904");
+    assert.equal(remote.body.data[0].regionKey, "remote");
+
+    const byRegion = await getJson(app.base, `/api/jobs?region=makkah&pageSize=50`);
+    assert.ok(byRegion.body.data.some(job => job.id === "bayt_901"));
+    assert.ok(byRegion.body.data.every(job => job.regionKey === "makkah"));
+
+    const byCity = await getJson(app.base, `/api/jobs?city=${encodeURIComponent("جدة")}&pageSize=50`);
+    assert.ok(byCity.body.data.some(job => job.id === "bayt_901"));
+
+    const tamheer = await getJson(app.base, `/api/jobs?q=${encodeURIComponent("تمهير")}&pageSize=50`);
+    assert.equal(tamheer.body.total, 1);
+    assert.equal(tamheer.body.data[0].id, "bayt_903");
+
+    const arabic = await getJson(app.base, `/api/jobs?q=${encodeURIComponent("مهندس")}&pageSize=50`);
+    assert.ok(arabic.body.data.some(job => job.id === "bayt_902"), "البحث العربي يعمل");
+
+    for (const job of all.body.data) {
+      assert.match(job.applicationUrl, /^https:\/\//, "رابط تقديم أصلي");
+      assert.ok(job.workModeAr, "نوع العمل معروض");
+    }
   } finally {
     await app.close();
   }
