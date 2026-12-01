@@ -535,3 +535,96 @@ test("فلترة المناطق والمدن ونوع الدوام وتمهير 
     await app.close();
   }
 });
+
+/* ---------------- المدن الكاملة، ترتيب الأحدث، وصحة التاريخ والرابط ---------------- */
+
+const datedProvider = async () => {
+  const make = (id, title, postedAt) => ({
+    id,
+    title,
+    company: `شركة ${id}`,
+    workMode: "remote",
+    locationRestrictions: ["Saudi Arabia"],
+    employmentTypeRaw: "Full-Time",
+    seniorityRaw: [],
+    categories: ["Accounting"],
+    descriptionHtml: "<p>وصف وظيفة للاختبار.</p>",
+    applicationUrl: `https://example.com/apply/${id}`,
+    sourceUrl: `https://example.com/jobs/${id}`,
+    sourceLabel: "Himalayas",
+    sourceLabelAr: "هيمالايا",
+    source: "himalayas",
+    postedAt,
+  });
+  const jobs = [
+    make("dt_new", "محاسب أول", new Date(Date.now() - 86400000).toISOString()),
+    make("dt_mid", "محاسب ثان", new Date(Date.now() - 5 * 86400000).toISOString()),
+    make("dt_old", "محاسب ثالث", new Date(Date.now() - 20 * 86400000).toISOString()),
+    make("dt_none", "محاسب رابع", null),
+    make("dt_bad", "محاسب خامس", "ليس تاريخًا"),
+    make("dt_future", "محاسب سادس", new Date(Date.now() + 30 * 86400000).toISOString()),
+  ];
+  return { jobs, sources: [{ name: "مصدر اختبار", key: "test", count: jobs.length, error: null }] };
+};
+
+test("فلتر المدينة يشمل جميع مدن المملكة ويعرض وظائف المدينة المختارة", async () => {
+  const app = await startApp(saudiProvider);
+  try {
+    const all = await getJson(app.base, "/api/jobs?pageSize=50");
+    const groups = all.body.facets.cityGroups;
+    assert.ok(groups.length >= 13, "كل مناطق المملكة متاحة في فلتر المدينة");
+    const cities = groups.flatMap(group => group.cities);
+    assert.ok(cities.length >= 40, "قائمة المدن السعودية كاملة");
+    const makkah = groups.find(group => group.label.includes("مكة"));
+    assert.ok(makkah, "مدن منطقة مكة متاحة");
+    assert.ok(makkah.cities.some(city => city.value === "جدة"));
+    assert.ok(cities.some(city => city.count === 0), "المدن بدون وظائف تظهر أيضًا للبحث");
+
+    const byCity = await getJson(app.base, `/api/jobs?city=${encodeURIComponent("جدة")}&pageSize=50`);
+    assert.ok(byCity.body.total > 0);
+    assert.ok(byCity.body.data.every(job => job.cityAr === "جدة"), "النتائج مطابقة للمدينة المختارة");
+
+    const remote = await getJson(app.base, `/api/jobs?city=${encodeURIComponent("عن بُعد")}&pageSize=50`);
+    assert.ok(remote.body.data.every(job => job.workMode === "remote"));
+  } finally {
+    await app.close();
+  }
+});
+
+test("الترتيب من الأحدث افتراضيًا والوظائف بلا تاريخ في الآخر", async () => {
+  const app = await startApp(datedProvider);
+  try {
+    const newest = await getJson(app.base, "/api/jobs?pageSize=50");
+    assert.equal(newest.body.total, 6);
+    const ids = newest.body.data.map(job => job.id);
+    assert.deepEqual(ids.slice(0, 3), ["dt_new", "dt_mid", "dt_old"], "الأحدث أولًا حسب تاريخ النشر الحقيقي");
+    assert.ok(ids.indexOf("dt_none") > 2 && ids.indexOf("dt_bad") > 2, "بلا تاريخ نشر تبقى في الآخر");
+    assert.equal(newest.body.data.find(job => job.id === "dt_bad").postedAt, null, "لا يُخترع تاريخ للنشر");
+    assert.equal(newest.body.data.find(job => job.id === "dt_future").postedAt, null, "تاريخ مستقبلي غير مقبول");
+
+    const oldest = await getJson(app.base, "/api/jobs?sort=oldest&pageSize=50");
+    assert.equal(oldest.body.data[0].id, "dt_old", "خيار الأقدم يعمل");
+  } finally {
+    await app.close();
+  }
+});
+
+test("الوظائف ذات رابط تقديم غير صالح لا تُعرض", async () => {
+  const provider = async () => {
+    const jobs = [
+      { ...rawJobs[0], id: "bad_url", title: "وظيفة برابط خاطئ", applicationUrl: "javascript:alert(1)" },
+      { ...rawJobs[0], id: "no_url", title: "وظيفة بلا رابط", applicationUrl: "" },
+      { ...rawJobs[0], id: "good_url", title: "وظيفة برابط صحيح" },
+    ];
+    return { jobs, sources: [{ name: "مصدر اختبار", key: "test", count: jobs.length, error: null }] };
+  };
+  const app = await startApp(provider);
+  try {
+    const body = (await getJson(app.base, "/api/jobs?pageSize=50")).body;
+    assert.equal(body.total, 1, "يُعرض فقط ما له رابط تقديم صحيح");
+    assert.equal(body.data[0].id, "good_url");
+    assert.match(body.data[0].applicationUrl, /^https:\/\//);
+  } finally {
+    await app.close();
+  }
+});
