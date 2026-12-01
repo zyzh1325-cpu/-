@@ -86,7 +86,7 @@ const silentLog = { info() {}, error() {} };
 async function startApp(provider = okProvider) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "masar-test-"));
   const { server } = createApp({ dataDir, provider, log: silentLog });
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  await new Promise(resolve => server.listen(0, resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   return {
     base,
