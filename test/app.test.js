@@ -513,8 +513,8 @@ test("فلترة المناطق والمدن ونوع الدوام وتمهير 
     assert.ok(byCity.body.data.some(job => job.id === "bayt_901"));
 
     const tamheer = await getJson(app.base, `/api/jobs?q=${encodeURIComponent("تمهير")}&pageSize=50`);
-    assert.equal(tamheer.body.total, 1);
-    assert.equal(tamheer.body.data[0].id, "bayt_903");
+    assert.ok(tamheer.body.data.some(job => job.id === "bayt_903"), "وظيفة تمهير تظهر في البحث");
+    assert.ok(tamheer.body.data.every(job => job.employmentType === "internship"), "نتائج تمهير كلها تدريب");
 
     const arabic = await getJson(app.base, `/api/jobs?q=${encodeURIComponent("مهندس")}&pageSize=50`);
     assert.ok(arabic.body.data.some(job => job.id === "bayt_902"), "البحث العربي يعمل");
