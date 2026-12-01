@@ -323,11 +323,19 @@ test("الواجهة تُخدم بالعربية واتجاه RTL مع المل�
     assert.match(html, /lang="ar"/);
     assert.match(html, /dir="rtl"/);
     assert.match(html, /id="jobList"/);
+    assert.match(html, /id="cityFilter"/, "فلتر المدينة متاح");
+    assert.doesNotMatch(html, /id="regionFilter"/, "فلتر المنطقة أُزيل");
+    assert.doesNotMatch(html, /id="region"/, "حقل المنطقة أُزيل من البحث");
 
     for (const file of ["/styles.css", "/script.js"]) {
       const response = await fetch(`${app.base}${file}`);
       assert.equal(response.status, 200, `${file} متاح`);
     }
+
+    const script = await (await fetch(`${app.base}/script.js`)).text();
+    assert.doesNotMatch(script, /آخر تحديث للمصادر/, "لا تُعرض جملة آخر تحديث للمصادر");
+    assert.match(script, /card-apply/, "رابط التقديم المباشر في البطاقة");
+    assert.match(script, /postedSinceLabel/, "الوقت المنقضي منذ النشر");
   } finally {
     await app.close();
   }
