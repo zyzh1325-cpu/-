@@ -15,6 +15,7 @@ const rawJobs = [
     id: "him_1",
     title: "محاسب",
     company: "شركة النور",
+    workMode: "remote",
     locationRestrictions: ["Saudi Arabia"],
     employmentTypeRaw: "Full-Time",
     seniorityRaw: ["entry"],
@@ -31,6 +32,7 @@ const rawJobs = [
     id: "him_2",
     title: "Frontend Developer",
     company: "Acme",
+    workMode: "remote",
     locationRestrictions: ["Worldwide"],
     employmentTypeRaw: "Full-Time",
     seniorityRaw: ["senior"],
@@ -47,6 +49,7 @@ const rawJobs = [
     id: "jcy_3",
     title: "Marketing Intern",
     company: "Beta",
+    workMode: "remote",
     locationRestrictions: ["Anywhere"],
     employmentTypeRaw: "Internship",
     seniorityRaw: [],
@@ -497,9 +500,10 @@ test("فلترة المناطق والمدن ونوع الدوام وتمهير 
     assert.equal(partTime.body.data[0].employmentType, "parttime");
 
     const remote = await getJson(app.base, "/api/jobs?mode=remote&pageSize=50");
-    assert.equal(remote.body.total, 1);
-    assert.equal(remote.body.data[0].id, "bayt_904");
-    assert.equal(remote.body.data[0].regionKey, "remote");
+    assert.equal(remote.body.total, 4, "وظائف عن بعد من المصادر البعيدة + وظيفة بيت");
+    assert.ok(remote.body.data.some(job => job.id === "bayt_904"));
+    assert.ok(remote.body.data.every(job => job.workMode === "remote"));
+    assert.ok(remote.body.data.every(job => job.regionKey === "remote"));
 
     const byRegion = await getJson(app.base, `/api/jobs?region=makkah&pageSize=50`);
     assert.ok(byRegion.body.data.some(job => job.id === "bayt_901"));
