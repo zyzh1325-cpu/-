@@ -5,7 +5,6 @@
   const state = {
     q: "",
     city: "",
-    region: "",
     mode: "",
     field: "",
     type: "",
@@ -69,16 +68,40 @@
     };
   }
 
-  function postedLabel(job) {
-    if (!job.postedAt) return "تاريخ النشر غير متوفر";
+  function validPostedDate(job) {
+    if (!job?.postedAt) return null;
     const date = new Date(job.postedAt);
-    if (Number.isNaN(date.getTime())) return "تاريخ النشر غير متوفر";
-    const days = Math.floor((Date.now() - date.getTime()) / 86400000);
-    if (days <= 0) return "نُشر اليوم";
-    if (days === 1) return "نُشر قبل يوم";
-    if (days === 2) return "نُشر قبل يومين";
-    if (days < 11) return `نُشر قبل ${days} أيام`;
-    return `نُشر في ${dateFormatter.format(date)}`;
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function postedDateLabel(job) {
+    const date = validPostedDate(job);
+    return date ? dateFormatter.format(date) : "";
+  }
+
+  /* الوقت المنقضي منذ النشر — يعتمد على تاريخ النشر الحقيقي فقط. */
+  function postedSinceLabel(job) {
+    const date = validPostedDate(job);
+    if (!date) return "";
+    const days = Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+    if (days === 0) return "نُشر اليوم";
+    if (days === 1) return "منذ يوم";
+    if (days === 2) return "منذ يومين";
+    if (days <= 10) return `منذ ${days} أيام`;
+    if (days <= 13) return "منذ أسبوع";
+    if (days <= 17) return "منذ أسبوعين";
+    if (days < 30) return `منذ ${Math.floor(days / 7)} أسابيع`;
+    const months = Math.floor(days / 30);
+    if (months <= 1) return "منذ شهر";
+    if (months === 2) return "منذ شهرين";
+    return `منذ ${months} أشهر`;
+  }
+
+  function postedLabel(job) {
+    const since = postedSinceLabel(job);
+    if (!since) return "تاريخ النشر غير متوفر";
+    const date = postedDateLabel(job);
+    return date ? `${since} · ${date}` : since;
   }
 
   function setStatus(kind, message) {
@@ -102,13 +125,17 @@
     const saved = state.savedIds.has(job.id);
     const title = job.titleAr || job.title;
     const subtitle = job.titleAr ? `${job.company} · ${job.title}` : job.company;
+    const experience = job.experienceAr ? `الخبرة: ${job.experienceAr}` : "الخبرة: غير محددة";
+    const since = postedSinceLabel(job);
+    const postedDate = postedDateLabel(job);
+    const applyUrl = /^https?:\/\//i.test(job.applicationUrl || "") ? job.applicationUrl : "";
     const tags = [
       `<span class="job-tag type">${escapeHtml(job.cityAr)}</span>`,
-      job.regionAr && job.regionAr !== job.cityAr ? `<span class="job-tag region">${escapeHtml(job.regionAr)}</span>` : "",
       job.workModeAr ? `<span class="job-tag mode mode-${escapeHtml(job.workMode || "onsite")}">${escapeHtml(job.workModeAr)}</span>` : "",
+      `<span class="job-tag experience">${escapeHtml(experience)}</span>`,
       `<span class="job-tag">${escapeHtml(job.typeAr)}</span>`,
       `<span class="job-tag">${escapeHtml(job.fieldAr)}</span>`,
-      `<span class="job-tag">${escapeHtml(job.experienceAr)}</span>`,
+      job.tamheer ? '<span class="job-tag tamheer">تمهير</span>' : "",
     ];
     if (job.salaryAr) tags.push(`<span class="job-tag salary-tag">${escapeHtml(job.salaryAr)}</span>`);
 
@@ -123,11 +150,12 @@
         </div>
         <button class="save-job${saved ? " saved" : ""}" type="button" data-save="${escapeHtml(job.id)}" aria-pressed="${saved}" aria-label="${saved ? "إلغاء حفظ الوظيفة" : "حفظ الوظيفة في المفضلة"}">${saved ? "★" : "☆"}</button>
       </div>
-      <div class="job-tags">${tags.join("")}</div>
+      <div class="job-tags">${tags.filter(Boolean).join("")}</div>
       <div class="job-bottom">
-        <span class="job-age">${escapeHtml(postedLabel(job))}</span>
+        <span class="job-age">${escapeHtml(since || "تاريخ النشر غير متوفر")}${postedDate ? `<span class="job-date">${escapeHtml(postedDate)}</span>` : ""}</span>
         <span class="source-label" title="مصدر الوظيفة">المصدر: ${escapeHtml(job.sourceLabel)}</span>
-        <button class="details-button" type="button" data-details="${escapeHtml(job.id)}">تفاصيل الوظيفة ←</button>
+        ${applyUrl ? `<a class="card-apply" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer nofollow">تقديم مباشر ←</a>` : ""}
+        <button class="details-button" type="button" data-details="${escapeHtml(job.id)}">التفاصيل ←</button>
       </div>
     </article>`;
   }
@@ -196,8 +224,6 @@
     if (!facets) return;
     fillCitySelect($("location"), facets.cityGroups, facets.cities, "كل المدن");
     fillCitySelect($("cityFilter"), facets.cityGroups, facets.cities, "كل المدن");
-    fillSelect($("region"), facets.regions, "كل مناطق المملكة");
-    fillSelect($("regionFilter"), facets.regions, "كل مناطق المملكة");
     fillSelect($("fieldFilter"), facets.fields, "كل المجالات");
     fillSelect($("typeFilter"), facets.types, "كل أنواع التوظيف");
     fillSelect($("sourceFilter"), facets.sources, "كل المصادر");
@@ -217,8 +243,8 @@
     const current = select.value;
     if (Array.isArray(groups) && groups.length) {
       const options = groups
-        .map(group => `<optgroup label="منطقة ${escapeHtml(group.label)}">${group.cities
-          .map(city => `<option value="${escapeHtml(city.value)}">${escapeHtml(city.label)} (${city.count})</option>`)
+        .map(group => `<optgroup label="${escapeHtml(group.label)}">${group.cities
+          .map(city => `<option value="${escapeHtml(city.value)}">${escapeHtml(city.label)}${city.count ? ` (${city.count})` : ""}</option>`)
           .join("")}</optgroup>`)
         .join("");
       select.innerHTML = `<option value="">${placeholder}</option>${options}`;
@@ -249,7 +275,7 @@
       pageSize: String(state.pageSize),
       sort: state.sort,
     });
-    for (const key of ["q", "city", "region", "mode", "field", "type", "experience", "source"]) {
+    for (const key of ["q", "city", "mode", "field", "type", "experience", "source"]) {
       if (state[key]) params.set(key, state[key]);
     }
     try {
@@ -263,13 +289,12 @@
       }
       renderJobs();
       updateFacets(result.facets);
-      const updated = result.updatedAt
-        ? `آخر تحديث للمصادر: ${dateFormatter.format(new Date(result.updatedAt))}`
-        : "المصادر لم تُحدّث بعد";
       if (result.error) {
-        setStatus("error", `تعذر تحديث بعض المصادر (${result.error}). تُعرض الوظائف المحفوظة من آخر تحديث ناجح.`);
+        setStatus("error", "تعذر تحديث بعض المصادر الآن. تُعرض الوظائف المتاحة من آخر تحديث ناجح.");
+      } else if (state.total) {
+        setStatus("live", `تُعرض ${state.total} وظيفة متاحة الآن، الأحدث أولًا.`);
       } else {
-        setStatus("live", `وظائف حقيقية من ${(result.sources || []).map(source => source.name).join(" و")} — ${updated}`);
+        setStatus("live", "لا توجد وظائف مطابقة للفلاتر الحالية. جرّب مدينة أو نوع دوام آخر.");
       }
       if (scroll) $("jobs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
@@ -577,14 +602,7 @@
     $("cityFilter").value = value;
   }
 
-  function syncRegion(value) {
-    state.region = value;
-    if ($("region")) $("region").value = value;
-    if ($("regionFilter")) $("regionFilter").value = value;
-  }
-
   function readFilters() {
-    state.region = $("regionFilter")?.value || $("region")?.value || "";
     state.mode = $("modeFilter")?.value || "";
     state.field = $("fieldFilter").value;
     state.type = $("typeFilter").value;
@@ -601,7 +619,6 @@
     state.q = "";
     $("keyword").value = "";
     syncCity("");
-    syncRegion("");
     if ($("modeFilter")) $("modeFilter").value = "";
     state.mode = "";
     $("fieldFilter").value = "";
@@ -641,18 +658,6 @@
       loadJobs();
     });
 
-    $("region")?.addEventListener("change", event => {
-      syncRegion(event.target.value);
-      syncCity("");
-      state.page = 1;
-      loadJobs();
-    });
-    $("regionFilter")?.addEventListener("change", event => {
-      syncRegion(event.target.value);
-      syncCity("");
-      state.page = 1;
-      loadJobs();
-    });
     $("modeFilter")?.addEventListener("change", event => {
       state.mode = event.target.value;
       state.page = 1;
@@ -708,8 +713,7 @@
         return;
       }
       const card = event.target.closest(".job-card");
-      if (card?.dataset.jobId) openJob(card.dataset.jobId);
-    });
+      if (card?.dataset.jobId) openJob(card.dataset.jobId);    });
 
     $("closeDialog")?.addEventListener("click", closeDialog);
     $("jobDialog")?.addEventListener("click", event => {
