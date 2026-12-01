@@ -18,6 +18,7 @@
     savedIds: new Set(),
     user: null,
     currentJob: null,
+    currentJobId: null,
     pendingSaveId: null,
     loading: false,
   };
@@ -354,8 +355,9 @@
 
   function updateDialogSave() {
     const button = $("dialogSave");
-    if (!button || !state.currentJob) return;
-    const saved = state.savedIds.has(state.currentJob.id);
+    const jobId = state.currentJob?.id || state.currentJobId;
+    if (!button || !jobId) return;
+    const saved = state.savedIds.has(jobId);
     button.textContent = saved ? "إزالة من المفضلة" : "حفظ في المفضلة";
     button.dataset.saved = saved ? "true" : "false";
   }
@@ -365,6 +367,13 @@
   async function openJob(jobId) {
     const dialog = $("jobDialog");
     if (!dialog) return;
+    state.currentJobId = jobId;
+    state.currentJob = state.jobs.find(job => job.id === jobId)
+      || state.savedJobs.find(job => job.id === jobId)
+      || { id: jobId };
+    const saveButton = $("dialogSave");
+    if (saveButton) saveButton.disabled = true;
+    updateDialogSave();
     $("dialogTitle").textContent = "جارٍ تحميل التفاصيل…";
     $("dialogCompany").textContent = "";
     $("dialogTags").innerHTML = "";
@@ -381,6 +390,9 @@
       const data = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
       const job = data.job;
       state.currentJob = job;
+      state.currentJobId = job.id;
+      const saveButton = $("dialogSave");
+      if (saveButton) saveButton.disabled = false;
       $("dialogTitle").textContent = job.titleAr || job.title;
       $("dialogCompany").textContent = job.titleAr ? `${job.company} · ${job.title}` : job.company;
       $("dialogLogo").textContent = job.logo || "و";
@@ -644,7 +656,8 @@
       if (event.target === $("jobDialog")) closeDialog();
     });
     $("dialogSave")?.addEventListener("click", () => {
-      if (state.currentJob) toggleSave(state.currentJob.id);
+      const jobId = state.currentJob?.id || state.currentJobId;
+      if (jobId) toggleSave(jobId);
     });
 
     $("loginLink")?.addEventListener("click", event => {
